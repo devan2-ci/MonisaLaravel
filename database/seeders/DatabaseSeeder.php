@@ -39,6 +39,11 @@ class DatabaseSeeder extends Seeder
             LessonPeriodSeeder::class,
             TeacherScheduleSeeder::class,
             TeacherClassSeeder::class,
+            TeacherClassTopicSeeder::class,
+            TeacherClassStudentSeeder::class,
+            TeacherClassMaterialSeeder::class,
+            TeacherClassAssignmentSeeder::class,
+            TeacherClassQuizSeeder::class,
         ]);
         // run php artisan migrate:fresh --seed : untuk me-reset table dan seeder
     }

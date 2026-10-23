@@ -11,46 +11,6 @@ use Illuminate\Support\Str;
 class TeacherClassController extends Controller
 {
     /**
-     * Gnerate code
-     */
-    private function generateJoinCode(): string
-    {
-        do {
-            $code = 'MONISA-' . strtoupper(Str::random(6));
-        } while (
-            TeacherClass::where('join_code', $code)->exists()
-        );
-
-        return $code;
-    }
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
-    {
-        $teacher = $request->user()->teacher;
-
-        if (!$teacher) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akun tidak terhubung dengan data guru.',
-            ], 403);
-        }
-
-        $classes = TeacherClass::with(['rombel.schoolMajor.major', 'schoolMapel.masterMapel',])
-            ->where('teacher_id', $teacher->id)
-            ->where('school_id', $teacher->school_id)
-            ->latest()
-            ->get();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Data kelas berhasil diambil.',
-            'data' => $classes,
-        ]);
-    }
-
-    /**
      * Option untuk jenjang, jurusan, nama kelas
      */
     public function option(Request $request)
@@ -82,9 +42,8 @@ class TeacherClassController extends Controller
         // Ambil rombel berdasarkan jadwal guru
         $schedules = TeacherSchedule::with(['rombel.schoolMajor.major',])
             ->where('teacher_id', $teacher->id)
-            ->where('school_id', $teacher->school_id)
             ->where('school_mapel_id', $validated['school_mapel_id'])
-            ->where('tahun_ajaran', $validated['tahun_ajaran'])
+            // ->where('tahun_ajaran', $validated['tahun_ajaran'])
             ->where('is_active', true)
             ->whereHas('rombel', function ($query) {$query->where('is_active', true);})
             ->get();
@@ -106,6 +65,78 @@ class TeacherClassController extends Controller
             'success' => true,
             'message' => 'Pilihan kelas berhasil diambil.',
             'data' => $data,
+        ]);
+    }
+
+    /**
+     * Option untuk mapel yang diajar guru
+     */
+    public function mapelOptions(Request $request)
+    {
+        $teacher = $request->user()->teacher;
+
+        if (!$teacher) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun tidak terhubung dengan data guru.',
+            ], 403);
+        }
+
+        $mapels = $teacher->schoolMapels()->with('masterMapel')->get()
+            ->map(function ($schoolMapel) {
+                return [
+                    'id' => $schoolMapel->id,
+                    'name' => $schoolMapel->masterMapel?->name ?? $schoolMapel->name,
+                ];
+            })
+            ->unique('id')
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar mapel berhasil diambil.',
+            'data' => $mapels,
+        ]);
+    }
+
+    /**
+     * Gnerate code
+     */
+    private function generateJoinCode(): string
+    {
+        do {
+            $code = 'MONISA-' . strtoupper(Str::random(6));
+        } while (
+            TeacherClass::where('join_code', $code)->exists()
+        );
+
+        return $code;
+    }
+    
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $teacher = $request->user()->teacher;
+
+        if (!$teacher) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun tidak terhubung dengan data guru.',
+            ], 403);
+        }
+
+        $classes = TeacherClass::with(['rombel.schoolMajor.major', 'schoolMapel.masterMapel',])
+            ->where('teacher_id', $teacher->id)
+            ->where('school_id', $teacher->school_id)
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data kelas berhasil diambil.',
+            'data' => $classes,
         ]);
     }
 

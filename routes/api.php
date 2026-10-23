@@ -2,11 +2,23 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Parent\AttendanceController as ParentAttendanceController;
+use App\Http\Controllers\Api\parent\kelas\ParentClassAssignmentController;
+use App\Http\Controllers\Api\parent\kelas\ParentClassContentController;
+use App\Http\Controllers\Api\parent\kelas\ParentClassQuizController;
 use App\Http\Controllers\Api\parent\ParentHomeController;
 use App\Http\Controllers\Api\Student\AttendanceController as StudentAttendanceController;
+use App\Http\Controllers\Api\student\kelas\StudentClassAssignmentController;
+use App\Http\Controllers\Api\student\kelas\StudentClassContentController;
+use App\Http\Controllers\Api\student\kelas\StudentClassMaterialController;
+use App\Http\Controllers\Api\student\kelas\StudentClassQuizController;
 use App\Http\Controllers\Api\student\StudentHomeController;
 use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceController;
+use App\Http\Controllers\Api\teacher\TeacherClassAssignmentController;
+use App\Http\Controllers\Api\teacher\TeacherClassContentController;
 use App\Http\Controllers\Api\teacher\TeacherClassController;
+use App\Http\Controllers\Api\teacher\TeacherClassMaterialController;
+use App\Http\Controllers\Api\teacher\TeacherClassQuizController;
+use App\Http\Controllers\Api\teacher\TeacherClassTopicController;
 use App\Http\Controllers\Api\teacher\TeacherHomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,14 +42,55 @@ Route::prefix('student')->group(function(){
     Route::get('attendances',[StudentAttendanceController::class, 'index'])->middleware('auth:sanctum')->name('attendance.index');
     Route::post('attendances',[StudentAttendanceController::class, 'store'])->middleware('auth:sanctum')->name('attendance.store');
     Route::get('home',[StudentHomeController::class, 'index'])->middleware('auth:sanctum')->name('home.index');
+    Route::get('classes/{classId}/contents',[StudentClassContentController::class, 'index'])->middleware('auth:sanctum');
+
+    // Material
+    Route::get('materials',[StudentClassMaterialController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/materials',[StudentClassMaterialController::class, 'indexByClass'])->middleware('auth:sanctum');
+    Route::get('materials/{materialId}',[StudentClassMaterialController::class, 'show'])->middleware('auth:sanctum');
+
+    // Assignment
+    Route::get('classes/{classId}/assignments',[StudentClassAssignmentController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/assignments/{assignmentId}',[StudentClassMaterialController::class, 'show'])->middleware('auth:sanctum');
+    Route::post('classes/{classId}/assignments/{assignmentId}/submit',[StudentClassAssignmentController::class, 'submit'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/assignments/{assignmentId}/result',[StudentClassAssignmentController::class, 'result'])->middleware('auth:sanctum');
+
+    // Quiz
+    Route::get('classes/{classesId}/quizzes',[StudentClassQuizController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('classes/{classesId}/quizzes/{quizId}',[StudentClassQuizController::class, 'show'])->middleware('auth:sanctum');
+    Route::post('classes/{classesId}/quizzes/{quizId}/start',[StudentClassQuizController::class, 'start'])->middleware('auth:sanctum');
+    Route::post('classes/{classesId}/quizzes/{quizId}/submit',[StudentClassQuizController::class, 'submit'])->middleware('auth:sanctum');
+    Route::get('classes/{classesId}/quizzes/{quizId}/result',[StudentClassQuizController::class, 'result'])->middleware('auth:sanctum');
 });
 
 Route::prefix('teacher')->group(function(){
     // Core Authentication
     Route::get('home',[TeacherHomeController::class, 'index'])->middleware('auth:sanctum')->name('home.index');
     Route::get('attendances',[TeacherAttendanceController::class, 'index'])->middleware('auth:sanctum')->name('attendance.index');
-    Route::get('classes/options',[TeacherClassController::class, 'options'])->middleware('auth:sanctum')->name('class.options');
-    Route::apiResource('classes', TeacherClassController::class)->middleware('auth:sanctum');
+    Route::get('classes/options',[TeacherClassController::class, 'option'])->middleware('auth:sanctum')->name('class.options');
+    Route::get('classes/mapel_options',[TeacherClassController::class, 'mapelOptions'])->middleware('auth:sanctum')->name('mapel.options');
+    Route::apiResource('classes', TeacherClassController::class)->middleware('auth:sanctum')->whereNumber('class');
+    Route::get('classes/{classId}/contents', [TeacherClassContentController::class, 'index'])->middleware('auth:sanctum')->whereNumber('classId')->name('teacher.class.contents.index');
+    
+    // Topic
+    Route::apiResource('classes/{classId}/topics', TeacherClassTopicController::class)->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('topicId');;
+
+    // Material
+    Route::apiResource('classes/{classId}/materials', TeacherClassMaterialController::class)->middleware('auth:sanctum')->whereNumber('classId');
+    Route::post('classes/{classId}/materials/{materialId}/publish', [TeacherClassMaterialController::class, 'publish'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('materialId');
+
+    // Assignment
+    Route::apiResource('classes/{classId}/assignments', TeacherClassAssignmentController::class)->middleware('auth:sanctum')->whereNumber('classId');
+    Route::post('classes/{classId}/assignments/{assignmentId}/publish', [TeacherClassAssignmentController::class, 'publish'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('assignmentId');
+    Route::delete('classes/{classId}/assignments/{assignmentId}/files/{fileId}', [TeacherClassAssignmentController::class, 'destroyFile'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('assignmentId')->whereNumber('fileId');
+    Route::get('classes/{classId}/assignments/{assignmentId}/submissions', [TeacherClassAssignmentController::class, 'submissions'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('assignmentId')->name('teacher.assignment.submissions');
+    Route::post('classes/{classId}/assignments/{assignmentId}/submissions/{submissionId}/grade', [TeacherClassAssignmentController::class, 'grade'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('assignmentId')->whereNumber('submissionId')->name('teacher.assignment.submissions.grade');
+    Route::get('classes/{classId}/students', [TeacherClassAssignmentController::class, 'getStudents'])->middleware('auth:sanctum')->whereNumber('classId')->name('teacher.class.students');
+
+    // Quiz
+    Route::apiResource('classes/{classId}/quizzes', TeacherClassQuizController::class)->middleware('auth:sanctum')->whereNumber('classId');
+    Route::post('classes/{classId}/quizzes/{quizId}/publish', [TeacherClassQuizController::class, 'publish'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('quizId');
+
 });
 
 Route::prefix('parent')->group(function(){
@@ -45,4 +98,12 @@ Route::prefix('parent')->group(function(){
     Route::get('attendances',[ParentAttendanceController::class, 'index'])->middleware('auth:sanctum')->name('attendance.index');
     Route::get('attendances/latest',[ParentAttendanceController::class, 'latest'])->middleware('auth:sanctum')->name('attendance.latest');
     Route::get('home',[ParentHomeController::class, 'index'])->middleware('auth:sanctum')->name('home.index');
+    Route::get('children/{studentId}/contents',[ParentClassContentController::class, 'index'])->middleware('auth:sanctum');
+
+    //Assignment
+    Route::get('children/{studentId}/assignments/{assignmentId}',[ParentClassAssignmentController::class, 'show'])->middleware('auth:sanctum');
+
+    //Quiz
+    Route::get('children/{studentId}/classes/{classId}/quizzes',[ParentClassQuizController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('children/{studentId}/classes/{classId}/quizzes/{quizId}',[ParentClassQuizController::class, 'show'])->middleware('auth:sanctum');
 });

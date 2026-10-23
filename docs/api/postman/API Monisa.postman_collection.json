@@ -542,6 +542,839 @@
       ]
     },
     {
+      "name": "Teacher Class Content",
+      "item": [
+          {
+              "name": "Get Class Content",
+              "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/teacher/classes/1/contents",
+                      "host": [
+                          "{{api}}"
+                      ],
+                      "path": [
+                          "teacher",
+                          "classes",
+                          "1",
+                          "contents"
+                      ]
+                  }
+              },
+              "response": []
+          }
+      ]
+    },
+    {
+      "name": "Teacher Class Material",
+      "item": [
+        {
+          "name": "History",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Materi Bahasa Indonesia",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Materi pembelajaran Bahasa Indonesia",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "files[]",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Show Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Materi Bahasa Indonesia Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Materi yang telah diperbarui",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "files[]",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials/1/publish",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials",
+                "1",
+                "publish"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Material File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials/1/files/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials",
+                "1",
+                "files",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/materials/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "materials",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teacher Class Assignment",
+      "item": [
+        {
+          "name": "History",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Tugas Membuat Database",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Buat database sederhana menggunakan MySQL.",
+                  "type": "text"
+                },
+                {
+                  "key": "start_at",
+                  "value": "2026-10-01 08:00:00",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-10-08 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "max_score",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "files[]",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Show Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Tugas Membuat Database Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Buat database sederhana menggunakan MySQL dan dokumentasikan hasilnya.",
+                  "type": "text"
+                },
+                {
+                  "key": "start_at",
+                  "value": "2026-10-01 08:00:00",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-10-10 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "max_score",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "files[]",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1/publish",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1",
+                "publish"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Assignment File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1/files/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1",
+                "files",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submissions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1/submissions",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1",
+                "submissions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Grade Submission",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 90,\n  \"feedback\": \"Pengerjaan sudah baik, tetapi bagian relasi tabel perlu diperbaiki.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api}}/teacher/classes/1/assignments/1/submissions/1/grade",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "1",
+                "assignments",
+                "1",
+                "submissions",
+                "1",
+                "grade"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Student Attendence",
       "item": [
         {

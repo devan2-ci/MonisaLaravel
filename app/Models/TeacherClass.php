@@ -44,13 +44,23 @@ class TeacherClass extends Model
         )->withPivot('joined_at');
     }
 
-    // public function materials()
-    // {
-    //     return $this->hasMany(Material::class, 'teacher_class_id');
-    // }
+    public function materials()
+    {
+        return $this->hasMany(TeacherClassMaterial::class, 'teacher_class_id');
+    }
 
-    // public function assignments()
-    // {
-    //     return $this->hasMany(Assignment::class, 'teacher_class_id');
-    // }
+    public function assignments()
+    {
+        return $this->hasMany(TeacherClassAssignment::class, 'teacher_class_id');
+    }
+
+    public function quizzes()
+    {
+        return $this->hasMany(TeacherClassQuiz::class, 'teacher_class_id');
+    }
+
+    public function topics()
+    {
+        return $this->hasMany(TeacherClassTopic::class, 'teacher_class_id');
+    }
 }
