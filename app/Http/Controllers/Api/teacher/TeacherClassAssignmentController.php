@@ -77,6 +77,9 @@ class TeacherClassAssignmentController extends Controller
         ]);
     }
 
+    /**
+     * Cek topik merupakan bagian dari kelas digital.
+     */
     private function getTopic(TeacherClass $teacherClass, int $topicId) 
     {
         $topic = TeacherClassTopic::where('id', $topicId)->where('teacher_class_id', $teacherClass->id)->first();
@@ -108,10 +111,35 @@ class TeacherClassAssignmentController extends Controller
     }
 
     /**
+     * Format daftar siswa.
+     */
+    private function formatStudents($students)
+    {
+        return collect($students)->map(function ($student) {
+            return [
+                'id' => $student->id,
+                'name' => $student->user?->name,
+                'nis' => $student->nis,
+                'nisn' => $student->nisn,
+            ];
+        })->values();
+    }
+
+    /**
+     * Seluruh siswa yang tergabung di kelas digital.
+     */
+    private function getClassStudents(TeacherClass $teacherClass)
+    {
+        return $teacherClass->students()->with('user')->get();
+    }
+
+    /**
      * Format tugas.
      */
-    private function formatAssignment($assignment)
+    private function formatAssignment($assignment, $classStudents = null)
     {
+        $students = ($assignment->assign_to === 'all' && $classStudents !== null)
+        ? $classStudents : ($assignment->students ?? collect());
         return [
             'id' => $assignment->id,
             'teacher_class_id' => $assignment->teacher_class_id,
@@ -131,16 +159,7 @@ class TeacherClassAssignmentController extends Controller
             'updated_at' => $assignment->updated_at,
             'files' => $this->formatFiles($assignment->files),
             'assign_to' => $assignment->assign_to ?? null,
-            'students' => $assignment->students
-                ? $assignment->students->map(function ($student) {
-                    return [
-                        'id' => $student->id,
-                        'name' => $student->user?->name,
-                        'nis' => $student->nis,
-                        'nisn' => $student->nisn,
-                    ];
-                })->values()
-                : [],
+            'students' => $this->formatStudents($students),
         ];
     }
 
@@ -156,6 +175,8 @@ class TeacherClassAssignmentController extends Controller
 
         $assignments = $teacherClass->assignments()->with('topic','files','students.user')->withCount('submissions')->latest()->get();
 
+        $classStudents = $this->getClassStudents($teacherClass);
+
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil daftar tugas.',
@@ -164,8 +185,8 @@ class TeacherClassAssignmentController extends Controller
                     'id' => $teacherClass->id,
                     'name' => $teacherClass->name,
                 ],
-                'assignments' => $assignments->map(function ($assignment) {
-                    $data = $this->formatAssignment($assignment);
+                'assignments' => $assignments->map(function ($assignment) use ($classStudents) {
+                    $data = $this->formatAssignment($assignment, $classStudents);
 
                     $data['submission_count'] = $assignment->submissions_count;
 
@@ -205,7 +226,7 @@ class TeacherClassAssignmentController extends Controller
             $validated['topic_id']
         );
 
-        
+        $classStudents = $this->getClassStudents($teacherClass);
 
         $storedPaths = [];
 
@@ -275,7 +296,7 @@ class TeacherClassAssignmentController extends Controller
             'message' => $assignment->is_published
                 ? 'Tugas berhasil dipublikasikan.'
                 : 'Tugas berhasil disimpan sebagai draft.',
-            'data' => $this->formatAssignment($assignment),
+            'data' => $this->formatAssignment($assignment, $classStudents),
         ], 201);
     }
 
@@ -301,7 +322,7 @@ class TeacherClassAssignmentController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil detail tugas.',
-            'data' => $this->formatAssignment($assignment),
+            'data' => $this->formatAssignment($assignment, $this->getClassStudents($teacherClass)),
         ]);
     }
 
@@ -348,7 +369,7 @@ class TeacherClassAssignmentController extends Controller
 
         $storedPaths = [];
 
-        $topic = TeacherClassTopic::where('id', $validated['topic_id'])
+        $topic = TeacherClassTopic::where('id', $validated['topic_id'] ?? $assignment->topic_id)
             ->where('teacher_class_id', $teacherClass->id)
             ->first();
 
@@ -417,7 +438,7 @@ class TeacherClassAssignmentController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Tugas berhasil diperbarui.',
-            'data' => $this->formatAssignment($assignment),
+            'data' => $this->formatAssignment($assignment, $this->getClassStudents($teacherClass)),
         ]);
     }
 
@@ -534,7 +555,8 @@ class TeacherClassAssignmentController extends Controller
             'success' => true,
             'message' => 'Tugas berhasil dipublikasikan.',
             'data' => $this->formatAssignment(
-                $assignment->load('files','topic','students.user')
+                $assignment->load('files','topic','students.user'),
+                $this->getClassStudents($teacherClass),
             ),
         ]);
     }

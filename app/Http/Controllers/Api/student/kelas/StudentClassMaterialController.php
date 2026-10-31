@@ -85,86 +85,6 @@ class StudentClassMaterialController extends Controller
     }
 
     /**
-     * GET /api/student/materials
-     *
-     * Menampilkan seluruh materi yang dipublikasikan
-     * dari kelas digital yang diikuti siswa.
-     */
-    public function index(Request $request)
-    {
-        $student = $this->getStudent($request);
-
-        $materials = TeacherClassMaterial::query()
-            ->where('is_published', true)
-            ->whereHas('teacherClass.students', function ($query) use ($student) {
-                $query->where('students.id', $student->id);
-            })
-            ->with([
-                'files',
-                'teacherClass',
-            ])
-            ->latest()
-            ->get();
-
-        $data = $materials->map(function ($material) {
-            $item = $this->formatMaterial($material);
-
-            $item['class'] = [
-                'id' => $material->teacherClass->id,
-                'name' => $material->teacherClass->name,
-            ];
-
-            return $item;
-        })->values();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berhasil mengambil daftar materi.',
-            'data' => $data,
-        ]);
-    }
-
-    /**
-     * GET /api/student/classes/{classId}/materials
-     *
-     * Menampilkan materi dari satu kelas yang diikuti siswa.
-     */
-    public function indexByClass(
-        Request $request,
-        int $classId
-    ) {
-        $student = $this->getStudent($request);
-
-        $teacherClass = $this->getJoinedClass(
-            $student,
-            $classId
-        );
-
-        $materials = $teacherClass->materials()
-            ->where('is_published', true)
-            ->with('files')
-            ->orderBy('order')
-            ->orderBy('created_at')
-            ->get();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berhasil mengambil daftar materi kelas.',
-            'data' => [
-                'class' => [
-                    'id' => $teacherClass->id,
-                    'name' => $teacherClass->name,
-                ],
-                'materials' => $materials
-                    ->map(fn ($material) => $this->formatMaterial($material))
-                    ->values(),
-            ],
-        ]);
-    }
-
-    /**
-     * GET /api/student/materials/{materialId}
-     *
      * Menampilkan detail materi.
      */
     public function show(Request $request, int $materialId) 
@@ -177,7 +97,7 @@ class StudentClassMaterialController extends Controller
             ->whereHas('teacherClass.students', function ($query) use ($student) {
                 $query->where('students.id', $student->id);
             })
-            ->with(['files', 'teacherClass',])
+            ->with(['files', 'teacherClass.teacher.user',])
             ->first();
 
         if (!$material) {
@@ -192,6 +112,16 @@ class StudentClassMaterialController extends Controller
         $data['class'] = [
             'id' => $material->teacherClass->id,
             'name' => $material->teacherClass->name,
+        ];
+
+        $teacher = $material->teacherClass->teacher;
+        $teacherUser = $teacher?->user;
+        $photo = $teacher?->photo ?? $teacherUser?->photo;
+
+        $data['teacher'] = [
+            'id' => $teacher?->id,
+            'name' => $teacherUser?->name ?? $teacher?->name,
+            'photo' => $photo ? Storage::url($photo) : null,
         ];
 
         return response()->json([

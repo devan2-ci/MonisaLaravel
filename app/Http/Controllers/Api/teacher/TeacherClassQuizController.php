@@ -43,6 +43,47 @@ class TeacherClassQuizController extends Controller
     }
 
     /**
+     * Daftar siswa yang tergabung dalam kelas digital (untuk form "Tugaskan untuk: Pilih siswa")
+     */
+    public function getStudents(Request $request, int $classId)
+    {
+        $teacher = $request->user()->teacher;
+
+        if (!$teacher) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun ini bukan akun guru.',
+            ], 403);
+        }
+
+        $teacherClass = TeacherClass::where('id', $classId)->where('teacher_id', $teacher->id)->first();
+
+        if (!$teacherClass) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kelas tidak ditemukan atau bukan milik Anda.',
+            ], 404);
+        }
+
+        $students = $teacherClass->students()->with('user')->get()
+            ->map(function ($student) {
+                return [
+                    'id' => $student->id,
+                    'name' => $student->user?->name,
+                    'nis' => $student->nis,
+                    'nisn' => $student->nisn,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil daftar siswa.',
+            'data' => $students,
+        ]);
+    }
+
+    /**
      * Cek topik merupakan bagian dari kelas digital.
      */
     private function getTopic(TeacherClass $teacherClass, int $topicId)
@@ -338,11 +379,36 @@ class TeacherClassQuizController extends Controller
         ];
     }
 
+    /**
+     * Format daftar siswa.
+     */
+    private function formatStudents($students)
+    {
+        return collect($students)->map(function ($student) {
+            return [
+                'id' => $student->id,
+                'name' => $student->user?->name,
+                'nis' => $student->nis,
+                'nisn' => $student->nisn,
+            ];
+        })->values();
+    }
+
+    /**
+     * Seluruh siswa yang tergabung di kelas digital.
+     */
+    private function getClassStudents(TeacherClass $teacherClass)
+    {
+        return $teacherClass->students()->with('user')->get();
+    }
+
      /**
      * Format kuis.
      */
-    private function formatQuiz($quiz)
+    private function formatQuiz($quiz, $classStudents = null)
     {
+        $students = ($quiz->assign_to === 'all' && $classStudents !== null)
+        ? $classStudents : ($quiz->students ?? collect());
         return [
             'id' => $quiz->id,
             'teacher_class_id' => $quiz->teacher_class_id,
@@ -363,15 +429,7 @@ class TeacherClassQuizController extends Controller
             'questions' => $quiz->questions
                 ->map(fn ($question) => $this->formatQuestion($question))
                 ->values(),
-            'students' => $quiz->students
-                ? $quiz->students->map(function ($student) {
-                    return [
-                        'id' => $student->id,
-                        'name' => $student->user?->name,
-                        'nis' => $student->nis,
-                        'nisn' => $student->nisn,
-                    ];
-                })->values() : [],
+            'students' => $this->formatStudents($students),
         ];
     }
 
@@ -494,6 +552,8 @@ class TeacherClassQuizController extends Controller
             ->latest()
             ->get();
 
+        $classStudents = $this->getClassStudents($teacherClass);
+
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil daftar kuis.',
@@ -502,8 +562,8 @@ class TeacherClassQuizController extends Controller
                     'id' => $teacherClass->id,
                     'name' => $teacherClass->name,
                 ],
-                'quizzes' => $quizzes->map(function ($quiz) {
-                    $data = $this->formatQuiz($quiz);
+                'quizzes' => $quizzes->map(function ($quiz) use ($classStudents) {
+                    $data = $this->formatQuiz($quiz, $classStudents);
                     $data['attempt_count'] = $quiz->attempts_count;
 
                     return $data;
@@ -569,6 +629,7 @@ class TeacherClassQuizController extends Controller
             }
         }
 
+        $classStudents = $this->getClassStudents($teacherClass);
         $storedPaths = [];
 
         try {
@@ -599,7 +660,7 @@ class TeacherClassQuizController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Kuis berhasil disimpan sebagai draft.',
-            'data' => $this->formatQuiz($quiz),
+            'data' => $this->formatQuiz($quiz, $classStudents),
         ], 201);
     }
 
@@ -609,6 +670,7 @@ class TeacherClassQuizController extends Controller
     public function show(Request $request, int $classId, int $quizId)
     {
         $teacherClass = $this->getTeacherClass($request, $classId);
+        $classStudents = $this->getClassStudents($teacherClass);
 
         $quiz = $this->getQuiz($teacherClass, $quizId);
 
@@ -617,7 +679,7 @@ class TeacherClassQuizController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil detail kuis.',
-            'data' => $this->formatQuiz($quiz),
+            'data' => $this->formatQuiz($quiz, $classStudents),
         ]);
     }
 
@@ -707,6 +769,7 @@ class TeacherClassQuizController extends Controller
             }
         }
 
+        $classStudents = $this->getClassStudents($teacherClass);
         $storedPaths = [];
         $oldPaths = [];
 
@@ -781,7 +844,7 @@ class TeacherClassQuizController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Kuis berhasil diperbarui.',
-            'data' => $this->formatQuiz($quiz),
+            'data' => $this->formatQuiz($quiz, $classStudents),
         ]);
     }
 
@@ -804,10 +867,14 @@ class TeacherClassQuizController extends Controller
         $quiz->load('questions.options');
 
         foreach ($quiz->questions as $question) {
-            Storage::disk('public')->delete($question->image_path);
+            if (!empty($question->image_path)) {
+                Storage::disk('public')->delete($question->image_path);
+            }
 
             foreach ($question->options as $option) {
-                Storage::disk('public')->delete($option->image_path);
+                if (!empty($option->image_path)) {
+                    Storage::disk('public')->delete($option->image_path);
+                }
             }
         }
 
@@ -827,6 +894,7 @@ class TeacherClassQuizController extends Controller
     public function publish(Request $request, int $classId, int $quizId)
     {
         $teacherClass = $this->getTeacherClass($request, $classId);
+        $classStudents = $this->getClassStudents($teacherClass);
 
         $quiz = $this->getQuiz($teacherClass, $quizId);
 
@@ -902,7 +970,7 @@ class TeacherClassQuizController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Kuis berhasil dipublikasikan.',
-            'data' => $this->formatQuiz($quiz),
+            'data' => $this->formatQuiz($quiz, $classStudents),
         ]);
     }
 
@@ -1106,5 +1174,133 @@ class TeacherClassQuizController extends Controller
                 ],
             ]);
         });
+    }
+
+    /**
+     * Ambil id pilihan yang dipilih siswa pada satu jawaban.
+     */
+    private function selectedOptionIds($answer): array
+    {
+        $ids = $answer->selected_option_ids ?? null;
+
+        if (is_string($ids)) {
+            $ids = json_decode($ids, true);
+        }
+
+        if (is_array($ids)) {
+            return array_map('intval', $ids);
+        }
+
+        if (!empty($answer->option_id)) {
+            return [(int) $answer->option_id];
+        }
+
+        return [];
+    }
+
+    /**
+     * Daftar pengerjaan siswa pada satu kuis.
+     */
+    public function attempts(Request $request, int $classId, int $quizId)
+    {
+        $teacherClass = $this->getTeacherClass($request, $classId);
+        $quiz = $this->getQuiz($teacherClass, $quizId);
+
+        $attempts = $quiz->attempts()
+            ->with('student.user')
+            ->latest('submitted_at')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil pengerjaan siswa.',
+            'data' => [
+                'quiz' => [
+                    'id' => $quiz->id,
+                    'title' => $quiz->title,
+                    'max_score' => $quiz->total_score,
+                ],
+                'submissions' => $attempts->map(fn ($attempt) => [
+                    'id' => $attempt->id,
+                    'student_id' => $attempt->student_id,
+                    'student_name' => $attempt->student?->user?->name,
+                    'submitted_at' => $attempt->submitted_at ?? $attempt->created_at,
+                    'status' => $attempt->status ?? 'submitted',
+                    'score' => $attempt->score,
+                    'feedback' => null,
+                    'files' => [],
+                ])->values(),
+            ],
+        ]);
+    }
+
+    /**
+     * Detail satu pengerjaan: soal, jawaban siswa, dan poin per soal.
+     */
+    public function showAttempt(Request $request, int $classId, int $quizId, int $attemptId)
+    {
+        $teacherClass = $this->getTeacherClass($request, $classId);
+        $quiz = $this->getQuiz($teacherClass, $quizId);
+
+        $attempt = $quiz->attempts()
+            ->with(['student.user', 'answers'])
+            ->find($attemptId);
+
+        if (!$attempt) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengerjaan siswa tidak ditemukan.',
+            ], 404);
+        }
+
+        $quiz->load('questions.options');
+        $answers = $attempt->answers->keyBy('question_id');
+
+        $questions = $quiz->questions->sortBy('order')->values()->map(function ($question) use ($answers) {
+            $answer = $answers->get($question->id);
+            $selectedIds = $answer ? $this->selectedOptionIds($answer) : [];
+
+            return [
+                'id' => $question->id,
+                'question' => $question->question,
+                'type' => $question->type,
+                'image' => $this->formatImage($question->image_path),
+                'order' => $question->order,
+                'score' => $answer ? (float) $answer->score : 0,
+                'max_score' => $answer ? (float) $answer->max_score : 0,
+                'essay_answer' => $question->type === 'essay'
+                    ? ($answer->answer_text ?? $answer->answer ?? null)
+                    : null,
+                'options' => $question->type === 'essay'
+                    ? []
+                    : $question->options->sortBy('order')->values()->map(fn ($option) => [
+                        'id' => $option->id,
+                        'option' => $option->option,
+                        'image' => $this->formatImage($option->image_path),
+                        'is_correct' => (bool) $option->is_correct,
+                        'selected' => in_array($option->id, $selectedIds, true),
+                    ])->values(),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil detail pengerjaan.',
+            'data' => [
+                'attempt_id' => $attempt->id,
+                'quiz' => [
+                    'id' => $quiz->id,
+                    'title' => $quiz->title,
+                    'max_score' => $quiz->total_score,
+                ],
+                'student' => [
+                    'id' => $attempt->student_id,
+                    'name' => $attempt->student?->user?->name,
+                ],
+                'submitted_at' => $attempt->submitted_at ?? $attempt->created_at,
+                'score' => $attempt->score,
+                'questions' => $questions,
+            ],
+        ]);
     }
 }

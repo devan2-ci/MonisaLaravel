@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\TeacherClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class StudentClassContentController extends Controller
 {
@@ -24,6 +25,61 @@ class StudentClassContentController extends Controller
     }
 
     /**
+     * Format nama rombel.
+     */
+    private function formatRombel($rombel): ?string
+    {
+        if (!$rombel) {
+            return null;
+        }
+
+        return trim(preg_replace('/\s+/', ' ',
+            $rombel->jenjang . ' ' .
+            ($rombel->schoolMajor?->major?->kode_jur ?? '') . ' ' .
+            $rombel->name
+        ));
+    }
+
+    /**
+     * Daftar kelas digital yang sudah diikuti siswa.
+     */
+    public function classes(Request $request)
+    {
+        $student = $this->getStudent($request);
+
+        $classes = TeacherClass::query()
+            ->where('is_active', true)
+            ->whereHas('students', fn ($q) => $q->where('students.id', $student->id))
+            ->with(['schoolMapel.masterMapel', 'rombel.schoolMajor.major', 'teacher.user'])
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil daftar kelas.',
+            'data' => [
+                'classes' => $classes->map(function ($class) {
+                    $teacherUser = $class->teacher?->user;
+                    $photo = $class->teacher?->photo ?? $teacherUser?->photo;
+
+                    return [
+                        'id' => $class->id,
+                        'name' => $class->name,
+                        'school_mapel' => $class->schoolMapel?->masterMapel?->name,
+                        'rombel' => $this->formatRombel($class->rombel),
+                        'tahun_ajaran' => $class->tahun_ajaran,
+                        'teacher' => [
+                            'id' => $class->teacher?->id,
+                            'name' => $teacherUser?->name ?? $class->teacher?->name,
+                            'photo' => $photo ? Storage::url($photo) : null,
+                        ],
+                    ];
+                })->values(),
+            ],
+        ]);
+    }
+
+    /**
      * Ambil kelas yang sudah diikuti siswa.
      */
     private function getStudentClass(Student $student, int $classId): TeacherClass 
@@ -37,6 +93,7 @@ class StudentClassContentController extends Controller
             ->with([
                 'schoolMapel.masterMapel',
                 'rombel.schoolMajor.major',
+                'teacher.user',
                 'topics' => function ($query) {
                     $query->where('is_active', true)->orderBy('id');
                 },
@@ -109,6 +166,9 @@ class StudentClassContentController extends Controller
             $student,
             $classId
         );
+
+        $teacherUser = $teacherClass->teacher?->user;
+        $teacherPhoto = $teacherClass->teacher?->photo ?? $teacherUser?->photo;
 
         $topics = $teacherClass->topics->map(function ($topic) {
             $contents = collect();
@@ -197,6 +257,11 @@ class StudentClassContentController extends Controller
 
                 'description' => $teacherClass->description,
                 'tahun_ajaran' => $teacherClass->tahun_ajaran,
+                'teacher' => [
+                    'id' => $teacherClass->teacher?->id,
+                    'name' => $teacherUser?->name ?? $teacherClass->teacher?->name,
+                    'photo' => $teacherPhoto ? Storage::url($teacherPhoto) : null,
+                ],
                 'topics' => $topics,
             ],
         ]);
