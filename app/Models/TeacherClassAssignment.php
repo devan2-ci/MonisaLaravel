@@ -15,6 +15,7 @@ class TeacherClassAssignment extends Model
     protected $guarded = [];
 
     protected $casts = [
+        'deadline' => 'datetime',
         'is_published' => 'boolean',
     ];
 

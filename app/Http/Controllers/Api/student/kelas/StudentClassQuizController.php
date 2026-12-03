@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Api\student\kelas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Guardian;
+use App\Models\Student;
 use App\Models\TeacherClass;
 use App\Models\TeacherClassQuiz;
 use App\Models\TeacherClassQuizAnswer;
+use App\Notifications\MonisaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class StudentClassQuizController extends Controller
@@ -37,6 +41,84 @@ class StudentClassQuizController extends Controller
                 $query->where('students.id', $student->id);
             })
             ->firstOrFail();
+    }
+
+    /**
+     * Kirim notifikasi ke parent dan teacher.
+     */
+    private function notifyStudentQuiz(TeacherClassQuiz $quiz, Student $student, $attempt): void
+    {
+        $student->loadMissing('user');
+        $studentName = $student->user->name;
+
+        // Ambil wali siswa
+        $guardians = Guardian::with('user')
+            ->where('student_id', $student->id)
+            ->get();
+
+        // Ambil guru kelas
+        $teacherClass = $quiz->teacherClass;
+        $teacherClass->loadMissing('teacher.user');
+        $teacherUser = $teacherClass->teacher?->user;
+
+        // Data context
+        $context = [
+            'quiz_id' => $quiz->id,
+            'teacher_class_id' => $teacherClass->id,
+            'student_id' => $student->id,
+            'student_name' => $studentName,
+            'quiz_title' => $quiz->title,
+            'completed_at' => $attempt->submitted_at,
+        ];
+
+        $actor = [
+            'id'   => $student->user->id,
+            'name' => $studentName,
+            'role' => 'student',
+            'photo' => $student->user->photo ? Storage::url($student->user->photo) : null,
+        ];
+
+        // Notifikasi orang tua
+        foreach ($guardians as $guardian) {
+            try {
+                $guardian->user->notify(new MonisaNotification([
+                    'type' => 'child_quiz_completed',
+                    'title' => 'Quiz Selesai',
+                    'message' => "{$studentName} telah menyelesaikan quiz {$quiz->title}.",
+                    'actor' => $actor,
+                    'context' => $context,
+                    'action' => [
+                        'screen' => 'child_quiz_result',
+                        'student_id' => $student->id,
+                        'quiz_id' => $quiz->id,
+                        'attempt_id' => $attempt->id,
+                    ],
+                ]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        // Notifikasi guru
+        if ($teacherUser) {
+            try {
+                $teacherUser->notify(new MonisaNotification([
+                    'type' => 'student_quiz_completed',
+                    'title' => 'Quiz Selesai',
+                    'message' => "{$studentName} telah menyelesaikan quiz {$quiz->title}.",
+                    'actor' => $actor,
+                    'context' => $context,
+                    'action' => [
+                        'screen' => 'student_quiz_result',
+                        'student_id' => $student->id,
+                        'quiz_id' => $quiz->id,
+                        'attempt_id' => $attempt->id,
+                    ],
+                ]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /**
@@ -129,31 +211,30 @@ class StudentClassQuizController extends Controller
     /**
      * Detail kuis dan soal tanpa kunci jawaban.
      */
-    public function show(Request $request, int $classId, int $quizId) {
+    public function show(Request $request, int $classId, int $quizId)
+    {
         $student = $this->getStudent($request);
 
-        $quiz = $this->getStudentQuiz(
-            $student,
-            $classId,
-            $quizId
-        );
+        $quiz = $this->getStudentQuiz($student, $classId, $quizId);
 
         $attempt = $quiz->attempts()
             ->where('student_id', $student->id)
             ->latest('id')
             ->first();
 
-        $questions = $quiz->questions->map(function ($question) {
+        $questions = $quiz->questions->sortBy('order')->values()->map(function ($question) {
             return [
                 'id' => $question->id,
                 'question' => $question->question,
                 'type' => $question->type,
-                'options' => $question->options->map(function ($option) {
-                    return [
+                'image' => $question->image_path ? Storage::url($question->image_path) : null,
+                'options' => $question->type === 'essay'
+                    ? []
+                    : $question->options->sortBy('order')->values()->map(fn ($option) => [
                         'id' => $option->id,
-                        'option_text' => $option->option_text,
-                    ];
-                })->values(),
+                        'option_text' => $option->option,
+                        'image' => $option->image_path ? Storage::url($option->image_path) : null,
+                    ])->values(),
             ];
         })->values();
 
@@ -164,13 +245,20 @@ class StudentClassQuizController extends Controller
                 'id' => $quiz->id,
                 'title' => $quiz->title,
                 'description' => $quiz->description,
+                'deadline' => $quiz->deadline,
+                'created_at' => $quiz->created_at,
+                'total_score' => $quiz->total_score,
                 'questions' => $questions,
                 'attempt_id' => $attempt?->id,
+                'submitted_at' => $attempt?->submitted_at,
+                'score' => $attempt?->submitted_at ? $attempt->score : null,
                 'status' => !$attempt
                     ? 'not_started'
-                    : ($attempt->submitted_at
-                        ? 'submitted'
-                        : 'in_progress'),
+                    : ($attempt->submitted_at ? 'submitted' : 'in_progress'),
+                // Selesai dinilai jika tidak ada lagi jawaban (uraian) tanpa skor
+                'is_graded' => $attempt?->submitted_at
+                    ? !$attempt->answers()->whereNull('score')->exists()
+                    : false,
             ],
         ]);
     }
@@ -186,6 +274,13 @@ class StudentClassQuizController extends Controller
             $classId,
             $quizId
         );
+
+        if ($quiz->deadline && now()->gt($quiz->deadline)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Batas waktu kuis telah berakhir.',
+            ], 422);
+        }
 
         if ($quiz->questions->isEmpty()) {
             throw ValidationException::withMessages([
@@ -243,12 +338,20 @@ class StudentClassQuizController extends Controller
     public function submit(Request $request, int $classId, int $quizId) 
     {
         $student = $this->getStudent($request);
+        $teacherClass = $this->getStudentClass($student, $classId);
 
         $quiz = $this->getStudentQuiz(
             $student,
             $classId,
             $quizId
         );
+
+        if ($quiz->deadline && now()->gt($quiz->deadline)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Batas waktu kuis telah berakhir.',
+            ], 422);
+        }
 
         $validated = $request->validate([
             'answers' => 'required|array|min:1',
@@ -347,30 +450,28 @@ class StudentClassQuizController extends Controller
                 $maxScore = $questionScores[$questionId] ?? 0;
                 $score = 0;
 
-                if ($question->type === 'pg') {
+                if ($question->type === 'multiple_choice') {
                     if (
                         $selectedIds->count() === 1 &&
                         $selectedIds->all() === $correctIds->all()
                     ) {
                         $score = $maxScore;
                     }
-                } elseif ($question->type === 'pgk') {
-                    // PGK harus memilih semua jawaban benar, tanpa memilih opsi yang salah.
+                } elseif ($question->type === 'multiple_choice_complex') {
+                    // Harus memilih semua jawaban benar, tanpa opsi yang salah.
                     if ($selectedIds->all() === $correctIds->all()) {
                         $score = $maxScore;
                     }
-                } elseif ($question->type === 'essay') {
-                    // Uraian dinilai manual oleh guru.
-                    $score = 0;
                 }
+                // Uraian dinilai manual oleh guru.
 
                 TeacherClassQuizAnswer::create([
-                    'attempts_id' => $attempt->id,
+                    'attempt_id' => $attempt->id,
                     'question_id' => $question->id,
                     'selected_option_ids' => $selectedIds->all(),
                     'answer' => $answerData['answer'] ?? null,
                     'max_score' => $maxScore,
-                    'score' => $score,
+                    'score' => $question->type === 'essay' ? null : $score, // Uraian default = 0
                 ]);
 
                 $totalScore += $score;
@@ -387,6 +488,15 @@ class StudentClassQuizController extends Controller
                 'submitted_at' => $attempt->fresh()->submitted_at,
             ];
         });
+
+        $attempt->refresh();
+
+        // Kirim notifikasi ke guru dan wali
+        try {
+            $this->notifyStudentQuiz($quiz, $student, $attempt);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json([
             'success' => true,
@@ -407,8 +517,8 @@ class StudentClassQuizController extends Controller
     {
         $questions = collect($questions);
 
-        $pg = $questions->where('type', 'pg');
-        $pgk = $questions->where('type', 'pgk');
+        $pg = $questions->where('type', 'multiple_choice');
+        $pgk = $questions->where('type', 'multiple_choice_complex');
         $essay = $questions->where('type', 'essay');
 
         $hasPg = $pg->isNotEmpty();
@@ -495,7 +605,7 @@ class StudentClassQuizController extends Controller
                     ->map(function ($option) {
                         return [
                             'id' => $option->id,
-                            'option_text' => $option->option_text,
+                            'option_text' => $option->option,
                             'is_correct' => (bool) $option->is_correct,
                         ];
                     })->values(),

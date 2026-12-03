@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class ParentClassContentController extends Controller
 {
-    private function getChild(Request $request, int $studentId)
+    private function getChild(Request $request, ?int $studentId = null)
     {
         $guardian = $request->user()?->guardian;
 
@@ -19,7 +19,7 @@ class ParentClassContentController extends Controller
 
         $student = $guardian->students;
 
-        if (!$student || (int) $student->id !== $studentId) {
+        if (!$student || ($studentId !== null && (int) $student->id !== $studentId)) {
             abort(404, 'Anak tidak ditemukan atau tidak terhubung dengan akun ini.');
         }
 
@@ -27,9 +27,9 @@ class ParentClassContentController extends Controller
     }
 
     /**
-     * mengambil tugas biasa dan kuis anak.
+     * Mengambil tugas biasa dan kuis anak.
      */
-    public function index(Request $request, int $studentId)
+    public function index(Request $request, ?int $studentId = null)
     {
         $student = $this->getChild($request, $studentId);
 
@@ -48,7 +48,7 @@ class ParentClassContentController extends Controller
                     });
             })
             ->with([
-                'teacherClass.schoolMapel',
+                'teacherClass.schoolMapel.masterMapel',
                 'submissions' => function ($query) use ($student) {
                     $query->where('student_id', $student->id);
                 },
@@ -64,14 +64,13 @@ class ParentClassContentController extends Controller
                     'description' => $assignment->description,
                     'class_id' => $assignment->teacher_class_id,
                     'class_name' => $assignment->teacherClass?->name,
-                    'subject' => $assignment->teacherClass?->schoolMapel?->name,
+                    'subject' => $assignment->teacherClass?->schoolMapel?->masterMapel?->name,
+                    'created_at' => $assignment->created_at,
                     'deadline' => $assignment->deadline,
                     'max_score' => $assignment->max_score,
                     'status' => !$submission
                         ? 'not_submitted'
-                        : ($submission->status === 'graded'
-                            ? 'graded'
-                            : 'submitted'),
+                        : ($submission->status === 'graded' ? 'graded' : 'submitted'),
                     'submitted_at' => $submission?->submitted_at,
                     'score' => $submission?->score,
                     'feedback' => $submission?->feedback,
@@ -93,10 +92,9 @@ class ParentClassContentController extends Controller
                     });
             })
             ->with([
-                'teacherClass.schoolMapel',
+                'teacherClass.schoolMapel.masterMapel',
                 'attempts' => function ($query) use ($student) {
-                    $query->where('student_id', $student->id)
-                        ->latest('id');
+                    $query->where('student_id', $student->id)->latest('id');
                 },
             ])
             ->get()
@@ -110,28 +108,22 @@ class ParentClassContentController extends Controller
                     'description' => $quiz->description,
                     'class_id' => $quiz->teacher_class_id,
                     'class_name' => $quiz->teacherClass?->name,
-                    'subject' => $quiz->teacherClass?->schoolMapel?->name,
+                    'subject' => $quiz->teacherClass?->schoolMapel?->masterMapel?->name,
+                    'created_at' => $quiz->created_at,
+                    'deadline' => $quiz->deadline,
+                    'max_score' => $quiz->total_score,
                     'status' => !$attempt
                         ? 'not_started'
-                        : ($attempt->submitted_at
-                            ? 'submitted'
-                            : 'in_progress'),
+                        : ($attempt->submitted_at ? 'submitted' : 'in_progress'),
                     'started_at' => $attempt?->started_at,
                     'submitted_at' => $attempt?->submitted_at,
-                    'score' => $attempt?->submitted_at
-                        ? $attempt->score
-                        : null,
+                    'score' => $attempt?->submitted_at ? $attempt->score : null,
                 ];
             });
 
         $contents = $assignments
             ->concat($quizzes)
-            ->sortByDesc(function ($item) {
-                return $item['deadline']
-                    ?? $item['submitted_at']
-                    ?? $item['started_at']
-                    ?? '';
-            })
+            ->sortByDesc('created_at')
             ->values();
 
         return response()->json([

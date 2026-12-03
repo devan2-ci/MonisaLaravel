@@ -427,6 +427,7 @@ class TeacherController extends Controller
                 'username' => $step1['nip'],
                 'password' => Hash::make($step1['nip']),
                 'phone' => $step1['no_hp'] ?? null,
+                'gender' => $step1['gender'] ?? null,
             ]);
 
             $user->assignRole('teacher');
@@ -922,6 +923,7 @@ class TeacherController extends Controller
                 'password' => Hash::make($validated['nip']),
                 'username' => $validated['nip'],
                 'phone' => $validated['no_hp'],
+                'gender' => $validated['gender'],
             ]);
 
             $teacher->update([

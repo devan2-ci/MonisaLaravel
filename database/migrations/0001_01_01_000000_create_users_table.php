@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->enum('gender', ['male','female'])->nullable();
+            $table->enum('gender', ['l','p'])->nullable();
             $table->string('phone',20)->unique()->nullable();
             $table->string('email')->unique()->nullable();
             $table->timestamp('email_verified_at')->nullable();

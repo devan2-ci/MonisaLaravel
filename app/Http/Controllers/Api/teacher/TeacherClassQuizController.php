@@ -9,6 +9,7 @@ use App\Models\TeacherClassQuizAttempt;
 use App\Models\TeacherClassQuizOption;
 use App\Models\TeacherClassQuizQuestion;
 use App\Models\TeacherClassTopic;
+use App\Notifications\MonisaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -40,6 +41,50 @@ class TeacherClassQuizController extends Controller
         }
 
         return $teacherClass;
+    }
+
+    /**
+     * Kirim notifikasi kuis kepada siswa yang ditugaskan.
+     */
+    private function notifyStudentsAboutQuiz(TeacherClass $teacherClass, TeacherClassQuiz $quiz): void 
+    {
+        $quiz->loadMissing('students.user');
+
+        $teacher = $teacherClass->teacher;
+        $teacherName = $teacher?->user?->name ?? 'Guru';
+
+        foreach ($quiz->students as $student) {
+            if (!$student->user) {
+                continue;
+            }
+
+            $student->user->notify(new MonisaNotification([
+                'type' => 'quiz_published',
+                'title' => 'Kuis Baru Tersedia!',
+                'message' => "{$teacherName} telah memberikan kuis {$quiz->title} di kelas {$teacherClass->name}.",
+
+                'actor' => [
+                    'name' => $teacherName,
+                    'photo' => $teacher?->user?->photo
+                        ? Storage::url($teacher->user->photo)
+                        : null,
+                ],
+
+                'context' => [
+                    'teacher_class_id' => $teacherClass->id,
+                    'class_name' => $teacherClass->name,
+                    'quiz_id' => $quiz->id,
+                    'activity_name' => $quiz->title,
+                    'deadline' => $quiz->deadline,
+                ],
+
+                'action' => [
+                    'screen' => 'quiz_detail',
+                    'teacher_class_id' => $teacherClass->id,
+                    'quiz_id' => $quiz->id,
+                ],
+            ]));
+        }
     }
 
     /**
@@ -408,10 +453,17 @@ class TeacherClassQuizController extends Controller
     private function formatQuiz($quiz, $classStudents = null)
     {
         $students = ($quiz->assign_to === 'all' && $classStudents !== null)
-        ? $classStudents : ($quiz->students ?? collect());
+            ? $classStudents : ($quiz->students ?? collect());
+
+        $teacher = request()->user()?->teacher;
         return [
             'id' => $quiz->id,
             'teacher_class_id' => $quiz->teacher_class_id,
+            'teacher' => $teacher ? [
+                'id' => $teacher->id,
+                'name' => $teacher->user?->name ?? request()->user()->name,
+                'photo' => $this->formatImage($teacher->user?->photo), // isi dengan URL foto profil kalau ada
+            ] : null,
             'topic' => $quiz->topic
                 ? [
                     'id' => $quiz->topic->id,
@@ -961,11 +1013,21 @@ class TeacherClassQuizController extends Controller
             ], 422);
         }
 
+        $wasPublished = $quiz->is_published;
+
         $quiz->update([
             'is_published' => true,
         ]);
 
         $quiz->load('topic', 'questions.options', 'students.user');
+
+        // Kirim notifikasi hanya ketika kuis pertama kali dipublikasikan.
+        if (!$wasPublished) {
+            $this->notifyStudentsAboutQuiz(
+                $teacherClass,
+                $quiz
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -975,135 +1037,21 @@ class TeacherClassQuizController extends Controller
     }
 
     /**
-     * Menghitung nilai akhir kuis berdasarkan jenis soal.
+     * Guru memberi atau meninjau ulang skor satu jawaban.
      */
-    private function calculateAttemptScore(TeacherClassQuizAttempt $attempt): float 
-    {
-        $attempt->loadMissing([
-            'quiz.questions.options',
-            'answers.question.options',
-        ]);
-
-        $questions = $attempt->quiz->questions;
-        $answers = $attempt->answers->keyBy('question_id');
-
-        if ($questions->isEmpty()) {
-            $attempt->update(['score' => 0]);
-
-            return 0;
-        }
-
-        $pgQuestions = $questions->where('type', 'multiple_choice');
-        $pgkQuestions = $questions->where('type', 'multiple_choice_complex');
-        $essayQuestions = $questions->where('type', 'essay');
-
-        $hasPG = $pgQuestions->isNotEmpty();
-        $hasPGK = $pgkQuestions->isNotEmpty();
-        $hasEssay = $essayQuestions->isNotEmpty();
-
-        $hasAllTypes = $hasPG && $hasPGK && $hasEssay;
-
-        if ($hasAllTypes) {
-            $weights = [
-                'multiple_choice' => 30,
-                'multiple_choice_complex' => 30,
-                'essay' => 40,
-            ];
-        } elseif ($hasEssay && ($hasPG || $hasPGK)) {
-            $weights = [
-                'multiple_choice' => $hasPG ? 40 : 0,
-                'multiple_choice_complex' => $hasPGK ? 40 : 0,
-                'essay' => 60,
-            ];
-        } else {
-            // Hanya PG, PGK, atau kombinasi PG dan PGK.
-            $weights = [
-                'multiple_choice' => $hasPG ? 100 : 0,
-                'multiple_choice_complex' => $hasPGK ? 100 : 0,
-                'essay' => 0,
-            ];
-        }
-
-        $totalScore = 0;
-
-        foreach ($questions as $question) {
-            $type = $question->type;
-            $answer = $answers->get($question->id);
-
-            if (!$answer) {
-                continue;
-            }
-
-            $typeQuestions = $questions->where('type', $type);
-            $questionCount = $typeQuestions->count();
-
-            if ($questionCount === 0) {
-                continue;
-            }
-
-            $weight = $weights[$type] ?? 0;
-            $maxScore = $weight / $questionCount;
-
-            $answer->max_score = round($maxScore, 2);
-
-            if ($type === 'essay') {
-                // Nilai esai diinput oleh guru.
-                $answer->score = min(
-                    max((float) $answer->score, 0),
-                    $maxScore
-                );
-            } else {
-                // PG/PGK sudah dikoreksi otomatis saat siswa submit.
-                $answer->score = min(
-                    max((float) $answer->score, 0),
-                    $maxScore
-                );
-            }
-
-            $answer->save();
-
-            $totalScore += (float) $answer->score;
-        }
-
-        $totalScore = round(min($totalScore, 100), 2);
-
-        $attempt->update([
-            'score' => $totalScore,
-        ]);
-
-        return $totalScore;
-    }
-
-    /**
-     * Guru memberi nilai pada jawaban esai siswa.
-     */
-    public function gradeEssay(Request $request, int $classId, int $quizId, int $attemptId, int $answerId) 
+    public function gradeAnswer(Request $request, int $classId, int $quizId, int $attemptId, int $answerId)
     {
         $validated = $request->validate([
             'score' => 'required|numeric|min:0',
         ]);
 
-        $teacherClass = $this->getTeacherClass(
-            $request,
-            $classId
-        );
+        $teacherClass = $this->getTeacherClass($request, $classId);
+        $quiz = $this->getQuiz($teacherClass, $quizId);
 
-        $quiz = $teacherClass->quizzes()
-            ->with('questions.options')
-            ->find($quizId);
-
-        if (!$quiz) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Kuis tidak ditemukan.',
-            ], 404);
-        }
-
-        $attempt = TeacherClassQuizAttempt::query()
-            ->where('quiz_id', $quiz->id)
-            ->whereKey($attemptId)
-            ->with(['answers.question.options'])
-            ->first();
+        $attempt = $quiz->attempts()
+            ->whereNotNull('submitted_at')
+            ->with('answers')
+            ->find($attemptId);
 
         if (!$attempt) {
             return response()->json([
@@ -1114,66 +1062,45 @@ class TeacherClassQuizController extends Controller
 
         $answer = $attempt->answers->firstWhere('id', $answerId);
 
-        if (!$answer || !$answer->question ||
-            $answer->question->type !== 'essay') {
+        if (!$answer) {
             return response()->json([
                 'success' => false,
-                'message' => 'Jawaban esai tidak ditemukan.',
+                'message' => 'Jawaban tidak ditemukan.',
             ], 404);
         }
 
-        return DB::transaction(function () use ($attempt, $answer, $validated) 
-        {
-            $score = (float) $validated['score'];
+        $score = round((float) $validated['score'], 2);
+        $maxScore = (float) $answer->max_score;
 
-            // Hitung batas nilai esai berdasarkan bobot dan jumlah soal.
-            $questions = $attempt->quiz()->with('questions')->first()->questions;
-
-            $pgCount = $questions->where('type', 'multiple_choice')->count();
-
-            $pgkCount = $questions->where('type', 'multiple_choice_complex')->count();
-
-            $essayCount = $questions->where('type', 'essay')->count();
-
-            $hasAllTypes = $pgCount > 0 && $pgkCount > 0 && $essayCount > 0;
-
-            if ($hasAllTypes) {
-                $essayWeight = 40;
-            } elseif ($essayCount > 0 && ($pgCount > 0 || $pgkCount > 0)) {
-                $essayWeight = 60;
-            } else {
-                $essayWeight = 100;
-            }
-
-            $maxEssayScore = $essayWeight / max($essayCount, 1);
-
-            if ($score > $maxEssayScore) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Nilai melebihi nilai maksimal soal esai.',
-                    'max_score' => round($maxEssayScore, 2),
-                ], 422);
-            }
-
-            $answer->update([
-                'max_score' => round($maxEssayScore, 2),
-                'score' => $score,
-            ]);
-
-            $finalScore = $this->calculateAttemptScore($attempt);
-
+        if ($score > $maxScore) {
             return response()->json([
-                'success' => true,
-                'message' => 'Nilai esai berhasil disimpan.',
-                'data' => [
-                    'attempt_id' => $attempt->id,
-                    'answer_id' => $answer->id,
-                    'essay_score' => $answer->score,
-                    'essay_max_score' => $answer->max_score,
-                    'final_score' => $finalScore,
-                ],
-            ]);
+                'success' => false,
+                'message' => 'Nilai melebihi nilai maksimal soal ini.',
+                'max_score' => round($maxScore, 2),
+            ], 422);
+        }
+
+        $finalScore = DB::transaction(function () use ($attempt, $answer, $score) {
+            $answer->update(['score' => $score]);
+
+            // Nilai akhir = jumlah skor semua soal (soal uraian yang belum dinilai dihitung 0).
+            $total = round(min((float) $attempt->answers()->sum('score'), 100), 2);
+            $attempt->update(['score' => $total]);
+
+            return $total;
         });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Skor berhasil diperbarui.',
+            'data' => [
+                'attempt_id' => $attempt->id,
+                'answer_id' => $answer->id,
+                'score' => $score,
+                'max_score' => round($maxScore, 2),
+                'final_score' => $finalScore,
+            ],
+        ]);
     }
 
     /**
@@ -1262,12 +1189,13 @@ class TeacherClassQuizController extends Controller
 
             return [
                 'id' => $question->id,
+                'answer_id' => $answer?->id,
                 'question' => $question->question,
                 'type' => $question->type,
                 'image' => $this->formatImage($question->image_path),
                 'order' => $question->order,
-                'score' => $answer ? (float) $answer->score : 0,
-                'max_score' => $answer ? (float) $answer->max_score : 0,
+                'score' => $answer && $answer->score !== null ? (float) $answer->score : null,
+                'max_score' => $answer && $answer->max_score !== null ? (float) $answer->max_score : null,
                 'essay_answer' => $question->type === 'essay'
                     ? ($answer->answer_text ?? $answer->answer ?? null)
                     : null,
@@ -1283,6 +1211,9 @@ class TeacherClassQuizController extends Controller
             ];
         });
 
+        $studentModel = $attempt->student;
+        $photo = $studentModel?->photo ?? $studentModel?->user?->photo;
+
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil detail pengerjaan.',
@@ -1296,9 +1227,10 @@ class TeacherClassQuizController extends Controller
                 'student' => [
                     'id' => $attempt->student_id,
                     'name' => $attempt->student?->user?->name,
+                    'photo' => $this->formatImage($photo),
                 ],
                 'submitted_at' => $attempt->submitted_at ?? $attempt->created_at,
-                'score' => $attempt->score,
+                'score' => $attempt->score !== null ? (float) $attempt->score : null,
                 'questions' => $questions,
             ],
         ]);

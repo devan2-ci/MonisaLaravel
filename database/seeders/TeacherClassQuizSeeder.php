@@ -46,7 +46,7 @@ class TeacherClassQuizSeeder extends Seeder
                 'deadline' => now()->addDays(7),
                 'assign_to' => 'all',
                 'total_score' => 100,
-                'is_published' => false,
+                'is_published' => true,
             ]
         );
 
@@ -61,7 +61,7 @@ class TeacherClassQuizSeeder extends Seeder
                 'deadline' => now()->addDays(7),
                 'assign_to' => 'all',
                 'total_score' => 100,
-                'is_published' => false,
+                'is_published' => true,
             ]
         );
 

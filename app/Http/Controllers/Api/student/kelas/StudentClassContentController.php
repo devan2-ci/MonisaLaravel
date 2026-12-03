@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api\student\kelas;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\TeacherClass;
+use App\Models\TeacherClassAssignment;
+use App\Models\TeacherClassQuiz;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -263,6 +266,96 @@ class StudentClassContentController extends Controller
                     'photo' => $teacherPhoto ? Storage::url($teacherPhoto) : null,
                 ],
                 'topics' => $topics,
+            ],
+        ]);
+    }
+
+    public function tasks(Request $request)
+    {
+        $student = $this->getStudent($request);
+
+        $classes = TeacherClass::query()
+            ->where('is_active', true)
+            ->whereHas('students', fn ($q) => $q->where('students.id', $student->id))
+            ->with(['schoolMapel.masterMapel', 'teacher.user'])
+            ->get()
+            ->keyBy('id');
+
+        $assignedToStudent = function ($query) use ($student) {
+            $query->where('assign_to', 'all')
+                ->orWhere(function ($selected) use ($student) {
+                    $selected->where('assign_to', 'selected')
+                        ->whereHas('students', fn ($s) => $s->where('students.id', $student->id));
+                });
+        };
+
+        $iso = fn ($v) => $v ? Carbon::parse($v)->toIso8601String() : null;
+
+        $statusOf = function (bool $done, $deadline) {
+            if ($done) {
+                return 'completed';
+            }
+            if ($deadline && Carbon::parse($deadline)->isPast()) {
+                return 'overdue';
+            }
+            return 'assigned';
+        };
+
+        $meta = function ($classId) use ($classes) {
+            $class = $classes->get($classId);
+            $teacher = $class?->teacher;
+            $photo = $teacher?->photo ?? $teacher?->user?->photo;
+
+            return [
+                'class_name' => $class?->name,
+                'subject_name' => $class?->schoolMapel?->masterMapel?->name ?? $class?->name,
+                'teacher_name' => $teacher?->user?->name ?? $teacher?->name,
+                'teacher_avatar' => $photo ? Storage::url($photo) : null,
+            ];
+        };
+
+        $assignments = TeacherClassAssignment::query()
+            ->whereIn('teacher_class_id', $classes->keys())
+            ->where('is_published', true)
+            ->where($assignedToStudent)
+            ->with(['submissions' => fn ($q) => $q->where('student_id', $student->id)])
+            ->get()
+            ->map(fn ($a) => array_merge([
+                'id' => $a->id,
+                'type' => 'assignment',
+                'teacher_class_id' => $a->teacher_class_id,
+                'title' => $a->title,
+                'description' => $a->description,
+                'created_at' => $iso($a->created_at),
+                'deadline' => $iso($a->deadline),
+                'status' => $statusOf($a->submissions->isNotEmpty(), $a->deadline),
+            ], $meta($a->teacher_class_id)));
+
+        $quizzes = TeacherClassQuiz::query()
+            ->whereIn('teacher_class_id', $classes->keys())
+            ->where('is_published', true)
+            ->where($assignedToStudent)
+            ->with(['attempts' => fn ($q) => $q->where('student_id', $student->id)])
+            ->get()
+            ->map(fn ($qz) => array_merge([
+                'id' => $qz->id,
+                'type' => 'quiz',
+                'teacher_class_id' => $qz->teacher_class_id,
+                'title' => $qz->title,
+                'description' => $qz->description,
+                'created_at' => $iso($qz->created_at),
+                'deadline' => $iso($qz->deadline),
+                'status' => $statusOf(
+                    $qz->attempts->whereNotNull('submitted_at')->isNotEmpty(),
+                    $qz->deadline
+                ),
+            ], $meta($qz->teacher_class_id)));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil daftar tugas.',
+            'data' => [
+                'tasks' => $assignments->concat($quizzes)->sortByDesc('created_at')->values(),
             ],
         ]);
     }

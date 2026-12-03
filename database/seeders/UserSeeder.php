@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
     {
         $user = User::create([
             'name' => 'Devan Eka',
-            'gender' => 'male',
+            'gender' => 'l',
             'phone' => '08123456789',
             'email' => 'devan@gmail.com',
             'email_verified_at' => now(),
@@ -31,7 +31,7 @@ class UserSeeder extends Seeder
 
         $user = User::create([
             'name' => 'Risky Dwi',
-            'gender' => 'female',
+            'gender' => 'p',
             'phone' => '081234567890',
             'email' => 'risky@gmail.com',
             'email_verified_at' => now(),
@@ -43,7 +43,7 @@ class UserSeeder extends Seeder
 
         User::create([
             'name' => 'Jhon Doe',
-            'gender' => 'male',
+            'gender' => 'l',
             'phone' => '081234567891',
             'email' => 'jhon@gmail.com',
             'email_verified_at' => now(),

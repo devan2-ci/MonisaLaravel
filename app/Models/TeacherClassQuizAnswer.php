@@ -14,12 +14,16 @@ class TeacherClassQuizAnswer extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'selected_option_ids' => 'array',
+    ];
+
     public function attempt()
     {
         return $this->belongsTo(TeacherClassQuizAttempt::class, 'attempt_id');
     }
 
-    public function qustion()
+    public function question()
     {
         return $this->belongsTo(TeacherClassQuizQuestion::class, 'question_id');
     }

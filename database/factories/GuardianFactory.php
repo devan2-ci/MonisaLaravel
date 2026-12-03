@@ -25,6 +25,7 @@ class GuardianFactory extends Factory
             'password' => Hash::make($phone),
             'name' => $name,
             'username' => $name . $this->faker->unique()->numerify('##'),
+            'phone' => $phone,
         ]);
 
         $user->assignRole('parent');

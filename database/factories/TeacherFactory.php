@@ -21,12 +21,14 @@ class TeacherFactory extends Factory
         $name = $this->faker->name();
         $no_hp = $this->faker->unique()->numerify('0###########');
         $email = $nuptk . '@monisa.com';
+        $gender = $this->faker->randomElement(['l', 'p']);
         $user = User::factory()->create([
             'email' => $email,
             'password' => Hash::make($nuptk),
             'name' => $name,
             'username' => $nuptk,
             'phone' => $no_hp,
+            'gender' => $gender,
         ]);
 
         $user->assignRole('teacher');
@@ -36,7 +38,7 @@ class TeacherFactory extends Factory
             'nuptk' => $nuptk,
             'nip' => $nip,
             'email' => $email,
-            'gender' => $this->faker->randomElement(['l', 'p']),
+            'gender' => $gender,
             'tanggal_lahir' => $this->faker->date('Y-m-d', '2007-12-31'),
             'alamat' => $this->faker->address(),
             'no_hp' => $no_hp,

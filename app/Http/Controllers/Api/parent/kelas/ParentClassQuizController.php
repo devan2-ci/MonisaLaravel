@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\parent\kelas;
 use App\Http\Controllers\Controller;
 use App\Models\TeacherClassQuiz;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ParentClassQuizController extends Controller
 {
@@ -43,7 +44,7 @@ class ParentClassQuizController extends Controller
                 $query->where('students.id', $student->id);
             })
             ->with([
-                'teacherClass.schoolMapel',
+                'teacherClass.schoolMapel.masterMapel',
                 'questions.options',
                 'attempts' => function ($query) use ($student) {
                     $query->where('student_id', $student->id)
@@ -121,21 +122,19 @@ class ParentClassQuizController extends Controller
     /**
      * Detail kuis dan jawaban anak.
      */
-    public function show(Request $request, int $studentId, int $classId, int $quizId) 
+    public function show(Request $request, int $studentId, int $classId, int $quizId)
     {
         $student = $this->getChild($request, $studentId);
 
-        $quiz = $this->getAccessibleQuiz(
-            $student,
-            $classId,
-            $quizId
-        );
+        $quiz = $this->getAccessibleQuiz($student, $classId, $quizId);
 
         $attempt = $quiz->attempts->first();
 
         $answersByQuestion = $attempt ? $attempt->answers->keyBy('question_id') : collect();
 
-        $questions = $quiz->questions->map(function ($question) use (
+        $photo = $student->photo ?? $student->user?->photo;
+
+        $questions = $quiz->questions->sortBy('order')->values()->map(function ($question) use (
             $answersByQuestion,
             $attempt
         ) {
@@ -145,21 +144,23 @@ class ParentClassQuizController extends Controller
                 'id' => $question->id,
                 'question' => $question->question,
                 'type' => $question->type,
-                'options' => $question->options->map(function ($option) use (
-                    $attempt
-                ) {
-                    $data = [
-                        'id' => $option->id,
-                        'option_text' => $option->option_text,
-                    ];
+                'image' => $question->image_path ? Storage::url($question->image_path) : null,
+                'options' => $question->type === 'essay'
+                    ? []
+                    : $question->options->sortBy('order')->values()->map(function ($option) use ($attempt) {
+                        $data = [
+                            'id' => $option->id,
+                            'option_text' => $option->option,
+                            'image' => $option->image_path ? Storage::url($option->image_path) : null,
+                        ];
 
-                    // Kunci jawaban hanya ditampilkan setelah dikumpulkan.
-                    if ($attempt) {
-                        $data['is_correct'] = (bool) $option->is_correct;
-                    }
+                        // Kunci jawaban hanya ditampilkan setelah dikumpulkan.
+                        if ($attempt) {
+                            $data['is_correct'] = (bool) $option->is_correct;
+                        }
 
-                    return $data;
-                })->values(),
+                        return $data;
+                    })->values(),
                 'student_answer' => $answer ? [
                     'selected_option_ids' => $answer->selected_option_ids,
                     'answer' => $answer->answer,
@@ -176,14 +177,16 @@ class ParentClassQuizController extends Controller
                 'student' => [
                     'id' => $student->id,
                     'name' => $student->user?->name,
+                    'photo' => $photo ? Storage::url($photo) : null,
                 ],
                 'quiz' => [
                     'id' => $quiz->id,
                     'title' => $quiz->title,
                     'description' => $quiz->description,
+                    'total_score' => $quiz->total_score,
                     'class_id' => $quiz->teacher_class_id,
                     'class_name' => $quiz->teacherClass?->name,
-                    'subject' => $quiz->teacherClass?->schoolMapel?->name,
+                    'subject' => $quiz->teacherClass?->schoolMapel?->masterMapel?->name,
                 ],
                 'attempt' => $attempt ? [
                     'id' => $attempt->id,

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\TeacherClass;
+use App\Models\TeacherClassAssignment;
 use App\Models\TeacherClassTopic;
+use App\Notifications\MonisaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,6 +36,61 @@ class TeacherClassAssignmentController extends Controller
         }
 
         return $teacherClass;
+    }
+
+    /**
+     * Mengirim notifikasi tugas baru kepada siswa penerima. Hanya dipanggil ketika tugas sudah published.
+     */
+    private function notifyStudentsAboutAssignment(TeacherClass $teacherClass, TeacherClassAssignment $assignment): void 
+    {
+        $teacher = $teacherClass->teacher;
+        $teacherUser = $teacher?->user;
+
+        $teacherName = $teacherUser?->name ?? 'Guru';
+
+        $teacherPhoto = $teacherUser?->photo
+            ? Storage::url($teacherUser->photo)
+            : null;
+
+        // Mengambil siswa berdasarkan pivot assignment.
+        // Berlaku untuk assign_to all maupun selected.
+        $students = $assignment->students()->with('user')->get();
+
+        foreach ($students as $student) {
+            $studentUser = $student->user;
+
+            if (!$studentUser) {
+                continue;
+            }
+
+            $studentUser->notify(new MonisaNotification([
+                'type' => 'assignment_published',
+                'title' => 'Tugas Baru Tersedia!',
+                'message' => $teacherName .
+                    ' telah memberikan tugas ' .
+                    $assignment->title .
+                    ' pada kelas ' .
+                    $teacherClass->name . '.',
+
+                'actor' => [
+                    'name' => $teacherName,
+                    'photo' => $teacherPhoto,
+                ],
+
+                'context' => [
+                    'teacher_class_id' => $teacherClass->id,
+                    'class_name' => $teacherClass->name,
+                    'activity_name' => $assignment->title,
+                    'deadline' => $assignment->deadline,
+                ],
+
+                'action' => [
+                    'screen' => 'assignment_detail',
+                    'teacher_class_id' => $teacherClass->id,
+                    'assignment_id' => $assignment->id,
+                ],
+            ]));
+        }
     }
 
     /**
@@ -111,6 +168,14 @@ class TeacherClassAssignmentController extends Controller
     }
 
     /**
+     * Format gambar.
+     */
+    private function formatImage(?string $path)
+    {
+        return $path ? Storage::url($path) : null;
+    }
+
+    /**
      * Format daftar siswa.
      */
     private function formatStudents($students)
@@ -139,10 +204,17 @@ class TeacherClassAssignmentController extends Controller
     private function formatAssignment($assignment, $classStudents = null)
     {
         $students = ($assignment->assign_to === 'all' && $classStudents !== null)
-        ? $classStudents : ($assignment->students ?? collect());
+            ? $classStudents : ($assignment->students ?? collect());
+
+        $teacher = request()->user()?->teacher;
         return [
             'id' => $assignment->id,
             'teacher_class_id' => $assignment->teacher_class_id,
+            'teacher' => $teacher ? [
+                'id' => $teacher->id,
+                'name' => $teacher->user?->name ?? request()->user()->name,
+                'photo' => $this->formatImage($teacher->user?->photo), // isi dengan URL foto profil kalau ada
+            ] : null,
             'topic' => $assignment->topic
                 ? [
                     'id' => $assignment->topic->id,
@@ -218,7 +290,7 @@ class TeacherClassAssignmentController extends Controller
             'student_ids' => 'required_if:assign_to,selected|array|min:1',
             'student_ids.*' => 'integer|exists:students,id',
             'files' => 'nullable|array|max:3',
-            'files.*' => 'file|max:20480|mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,txt,jpg,jpeg,png',
+            'files.*' => 'file|max:20480|mimes:pdf',
         ]);
 
         $topic = $this->getTopic(
@@ -287,6 +359,14 @@ class TeacherClassAssignmentController extends Controller
             Storage::disk('public')->delete($storedPaths);
 
             throw $e;
+        }
+
+        // Jika langsung dipublikasikan, kirim notifikasi.
+        if ($assignment->is_published) {
+            $this->notifyStudentsAboutAssignment(
+                $teacherClass,
+                $assignment
+            );
         }
 
         $assignment->load('files', 'topic', 'students.user');
@@ -364,8 +444,11 @@ class TeacherClassAssignmentController extends Controller
             'student_ids' => 'required_if:assign_to,selected|array|min:1',
             'student_ids.*' => 'integer|exists:students,id',
             'files' => 'nullable|array|max:3',
-            'files.*' => 'file|max:20480|mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,txt,jpg,jpeg,png',
+            'files.*' => 'file|max:20480|mimes:pdf',
         ]);
+
+        // Simpan status sebelum update.
+        $wasPublished = (bool) $assignment->is_published;
 
         $storedPaths = [];
 
@@ -378,6 +461,18 @@ class TeacherClassAssignmentController extends Controller
                 'success' => false,
                 'message' => 'Topik tidak ditemukan atau bukan bagian dari kelas ini.',
             ], 404);
+        }
+
+        if ($request->hasFile('files')) {
+            $currentFileCount = $assignment->files()->count();
+            $newFileCount = count($request->file('files'));
+
+            if (($currentFileCount + $newFileCount) > 3) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Maksimal 3 file untuk setiap tugas.',
+                ], 422);
+            }
         }
 
         try {
@@ -431,6 +526,14 @@ class TeacherClassAssignmentController extends Controller
             Storage::disk('public')->delete($storedPaths);
 
             throw $e;
+        }
+
+        // Kirim notifikasi hanya jika status berubah draft -> published.
+        if (!$wasPublished && $assignment->is_published) {
+            $this->notifyStudentsAboutAssignment(
+                $teacherClass,
+                $assignment
+            );
         }
 
         $assignment->load('files', 'topic', 'students.user');
@@ -547,9 +650,19 @@ class TeacherClassAssignmentController extends Controller
             ], 404);
         }
 
+        // Cek status sebelumnya agar tidak mengirim notifikasi berulang.
+        $wasPublished = (bool) $assignment->is_published;
+
         $assignment->update([
             'is_published' => true,
         ]);
+
+        if (!$wasPublished) {
+            $this->notifyStudentsAboutAssignment(
+                $teacherClass,
+                $assignment
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -642,7 +755,9 @@ class TeacherClassAssignmentController extends Controller
 
         $submission->update([
             'score' => $validated['score'],
-            'feedback' => $validated['feedback'] ?? null,
+            'feedback' => array_key_exists('feedback', $validated)
+                ? $validated['feedback']
+                : $submission->feedback,
             'status' => 'graded',
             'graded_at' => now(),
             'graded_by' => $request->user()->teacher->id,

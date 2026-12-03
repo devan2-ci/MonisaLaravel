@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Parent\AttendanceController as ParentAttendanceController;
 use App\Http\Controllers\Api\parent\kelas\ParentClassAssignmentController;
 use App\Http\Controllers\Api\parent\kelas\ParentClassContentController;
 use App\Http\Controllers\Api\parent\kelas\ParentClassQuizController;
 use App\Http\Controllers\Api\parent\ParentHomeController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\Student\AttendanceController as StudentAttendanceController;
 use App\Http\Controllers\Api\student\kelas\StudentClassAssignmentController;
 use App\Http\Controllers\Api\student\kelas\StudentClassContentController;
@@ -44,22 +46,23 @@ Route::prefix('student')->group(function(){
     Route::get('home',[StudentHomeController::class, 'index'])->middleware('auth:sanctum')->name('home.index');
     Route::get('classes',[StudentClassContentController::class, 'classes'])->middleware('auth:sanctum');
     Route::get('classes/{classId}/contents',[StudentClassContentController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('tasks', [StudentClassContentController::class, 'tasks'])->middleware('auth:sanctum');
 
     // Material
     Route::get('materials/{materialId}',[StudentClassMaterialController::class, 'show'])->middleware('auth:sanctum');
 
     // Assignment
     Route::get('classes/{classId}/assignments',[StudentClassAssignmentController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('classes/{classId}/assignments/{assignmentId}',[StudentClassMaterialController::class, 'show'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/assignments/{assignmentId}',[StudentClassAssignmentController::class, 'show'])->middleware('auth:sanctum');
     Route::post('classes/{classId}/assignments/{assignmentId}/submit',[StudentClassAssignmentController::class, 'submit'])->middleware('auth:sanctum');
     Route::get('classes/{classId}/assignments/{assignmentId}/result',[StudentClassAssignmentController::class, 'result'])->middleware('auth:sanctum');
 
     // Quiz
-    Route::get('classes/{classesId}/quizzes',[StudentClassQuizController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('classes/{classesId}/quizzes/{quizId}',[StudentClassQuizController::class, 'show'])->middleware('auth:sanctum');
-    Route::post('classes/{classesId}/quizzes/{quizId}/start',[StudentClassQuizController::class, 'start'])->middleware('auth:sanctum');
-    Route::post('classes/{classesId}/quizzes/{quizId}/submit',[StudentClassQuizController::class, 'submit'])->middleware('auth:sanctum');
-    Route::get('classes/{classesId}/quizzes/{quizId}/result',[StudentClassQuizController::class, 'result'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/quizzes',[StudentClassQuizController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/quizzes/{quizId}',[StudentClassQuizController::class, 'show'])->middleware('auth:sanctum');
+    Route::post('classes/{classId}/quizzes/{quizId}/start',[StudentClassQuizController::class, 'start'])->middleware('auth:sanctum');
+    Route::post('classes/{classId}/quizzes/{quizId}/submit',[StudentClassQuizController::class, 'submit'])->middleware('auth:sanctum');
+    Route::get('classes/{classId}/quizzes/{quizId}/result',[StudentClassQuizController::class, 'result'])->middleware('auth:sanctum');
 });
 
 Route::prefix('teacher')->group(function(){
@@ -80,6 +83,7 @@ Route::prefix('teacher')->group(function(){
     // Material
     Route::apiResource('classes/{classId}/materials', TeacherClassMaterialController::class)->middleware('auth:sanctum')->whereNumber('classId');
     Route::post('classes/{classId}/materials/{materialId}/publish', [TeacherClassMaterialController::class, 'publish'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('materialId');
+    Route::delete('classes/{classId}/materials/{materialId}/files/{fileId}', [TeacherClassMaterialController::class, 'destroyFile'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('materialId')->whereNumber('fileId');
 
     // Assignment
     Route::apiResource('classes/{classId}/assignments', TeacherClassAssignmentController::class)->middleware('auth:sanctum')->whereNumber('classId');
@@ -94,6 +98,9 @@ Route::prefix('teacher')->group(function(){
     Route::post('classes/{classId}/quizzes/{quizId}/publish', [TeacherClassQuizController::class, 'publish'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('quizId');
     Route::get('classes/{classId}/quizzes/{quizId}/attempts', [TeacherClassQuizController::class, 'attempts'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('quizId');
     Route::get('classes/{classId}/quizzes/{quizId}/attempts/{attemptId}', [TeacherClassQuizController::class, 'showAttempt'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('quizId')->whereNumber('attemptId');
+    Route::post('classes/{classId}/quizzes/{quizId}/attempts/{attemptId}/answers/{answerId}/grade', [TeacherClassQuizController::class, 'gradeAnswer'])->middleware('auth:sanctum')->whereNumber('classId')->whereNumber('quizId')->whereNumber('attemptId')->whereNumber('answerId');
+
+    
 
 });
 
@@ -103,6 +110,7 @@ Route::prefix('parent')->group(function(){
     Route::get('attendances/latest',[ParentAttendanceController::class, 'latest'])->middleware('auth:sanctum')->name('attendance.latest');
     Route::get('home',[ParentHomeController::class, 'index'])->middleware('auth:sanctum')->name('home.index');
     Route::get('children/{studentId}/contents',[ParentClassContentController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('contents',[ParentClassContentController::class, 'index'])->middleware('auth:sanctum');
 
     //Assignment
     Route::get('children/{studentId}/assignments/{assignmentId}',[ParentClassAssignmentController::class, 'show'])->middleware('auth:sanctum');
@@ -110,4 +118,22 @@ Route::prefix('parent')->group(function(){
     //Quiz
     Route::get('children/{studentId}/classes/{classId}/quizzes',[ParentClassQuizController::class, 'index'])->middleware('auth:sanctum');
     Route::get('children/{studentId}/classes/{classId}/quizzes/{quizId}',[ParentClassQuizController::class, 'show'])->middleware('auth:sanctum');
+
+    
+});
+
+// Notification (student, teacher, parent)
+Route::prefix('{role}/notifications')->where(['role'=> 'student|teacher|parent'])->middleware('auth:sanctum')->group(function () {
+    Route::get('/', [NotificationController::class, 'index']);
+    Route::get('unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::post('{id}/read', [NotificationController::class, 'markAsRead']);
+});
+
+// Password
+Route::post('/password/forgot', [PasswordController::class, 'forgotPassword'])->middleware('throttle:3,1');
+Route::post('/password/verify-otp', [PasswordController::class, 'verifyOtp'])->middleware('throttle:10,1');
+Route::post('/password/reset', [PasswordController::class, 'resetPassword'])->middleware('throttle:5,1');
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/password/change', [PasswordController::class, 'changePassword']);
 });

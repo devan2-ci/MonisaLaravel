@@ -181,6 +181,133 @@
       ]
     },
     {
+      "name": "Password",
+      "item": [
+        {
+          "name": "Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"PasswordLama123\",\n    \"password\": \"PasswordBaru123\",\n    \"password_confirmation\": \"PasswordBaru123\"\n}"
+            },
+            "url": {
+              "raw": "{{api}}/password/change",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "password",
+                "change"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"emailuser@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "{{api}}/password/forgot",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "password",
+                "forgot"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"emailuser@gmail.com\",\n    \"otp\": \"1234\"\n}"
+            },
+            "url": {
+              "raw": "{{api}}/password/verify-otp",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "password",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"emailuser@gmail.com\",\n    \"reset_token\": \"TOKEN_DARI_VERIFY_OTP\",\n    \"password\": \"PasswordBaru123\",\n    \"password_confirmation\": \"PasswordBaru123\"\n}"
+            },
+            "url": {
+              "raw": "{{api}}/password/reset",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "password",
+                "reset"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Home Teacher",
       "item":[
         {
@@ -253,6 +380,474 @@
                 "home"
               ]
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Student Class Content",
+      "item": [
+          {
+            "name": "Get Joined Classes",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes",
+                      "host": [
+                          "{{api}}"
+                      ],
+                      "path": [
+                          "classes"
+                      ]
+                  },
+                  "description": "Mengambil daftar kelas digital yang sudah diikuti siswa. Response berisi informasi kelas, mata pelajaran, rombel, tahun ajaran, dan guru pengampu."
+            },
+            "response": []
+          },
+          {
+            "name": "Get Class Contents",
+            "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/contents",
+                      "host": [
+                          "{{api}}"
+                      ],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "contents"
+                      ]
+                  },
+                  "description": "Mengambil seluruh konten dari kelas digital yang diikuti siswa. Response berisi informasi kelas, guru, daftar bab (topics), serta konten pada setiap bab berupa materi (material), tugas (assignment), dan kuis (quiz). Hanya konten yang sudah dipublikasikan yang ditampilkan."
+            },
+            "response": []
+          }
+      ]
+    },
+    {
+      "name": "Student Class Material",
+      "item": [
+          {
+            "name": "Get Material Detail",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{api}}/materials/{{materialId}}",
+                    "host": [
+                        "{{api}}"
+                    ],
+                    "path": [
+                        "materials",
+                        "{{materialId}}"
+                    ]
+                },
+                "description": "Mengambil detail materi berdasarkan ID materi. Response berisi informasi materi, daftar file beserta URL, informasi kelas digital, dan guru pengampu. Siswa hanya dapat mengakses materi yang sudah dipublikasikan dan berasal dari kelas yang telah diikuti."
+            },
+            "response": []
+          }
+      ]
+    },
+    {
+      "name": "Student Class Assignment",
+      "item": [
+          {
+            "name": "Get Class Assignments",
+            "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/assignments",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "assignments"
+                      ]
+                  },
+                  "description": "Mengambil daftar tugas yang sudah dipublikasikan dan ditujukan kepada siswa. Response berisi informasi kelas, detail tugas, file tugas, serta status pengumpulan siswa."
+            },
+            "response": []
+          },
+          {
+            "name": "Get Assignment Detail",
+            "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/assignments/{{assignmentId}}",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "assignments",
+                          "{{assignmentId}}"
+                      ]
+                  },
+                  "description": "Mengambil detail tugas berdasarkan ID tugas. Response berisi informasi tugas, topik, file tugas, guru pengampu, serta informasi pengumpulan milik siswa yang sedang login."
+            },
+            "response": []
+          },
+          {
+            "name": "Submit Assignment",
+            "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "POST",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                          {
+                              "key": "files[]",
+                              "type": "file",
+                              "src": [],
+                              "description": "File jawaban tugas. Maksimal 3 file, masing-masing maksimal 20 MB."
+                          }
+                      ]
+                  },
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/assignments/{{assignmentId}}/submit",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "assignments",
+                          "{{assignmentId}}",
+                          "submit"
+                      ]
+                  },
+                  "description": "Mengumpulkan jawaban tugas berupa satu sampai tiga file. Format yang diperbolehkan: PDF, PPT, PPTX, DOC, DOCX, XLS, XLSX, TXT, JPG, JPEG, dan PNG. Pengumpulan hanya dapat dilakukan setelah waktu mulai tugas dan sebelum deadline. Siswa tidak dapat mengumpulkan ulang."
+            },
+            "response": []
+          },
+          {
+            "name": "Get Assignment Result",
+            "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/assignments/{{assignmentId}}/result",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "assignments",
+                          "{{assignmentId}}",
+                          "result"
+                      ]
+                  },
+                  "description": "Mengambil hasil pengumpulan tugas milik siswa. Response berisi informasi tugas, status pengumpulan, nilai, feedback guru, waktu penilaian, dan file jawaban yang sudah dikumpulkan."
+            },
+            "response": []
+          }
+      ]
+    },
+    {
+      "name": "Student Class Quiz",
+      "item": [
+        {
+          "name": "Get Class Quizzes",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/quizzes",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "quizzes"
+                      ]
+                  },
+                  "description": "Mengambil daftar kuis yang sudah dipublikasikan dan ditujukan kepada siswa. Response berisi informasi kuis, jumlah soal, status pengerjaan, attempt ID, waktu mulai, waktu pengumpulan, dan nilai jika sudah dikumpulkan."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Quiz Detail",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/quizzes/{{quizId}}",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "quizzes",
+                          "{{quizId}}"
+                      ]
+                  },
+                  "description": "Mengambil detail kuis beserta soal dan pilihan jawaban. Kunci jawaban tidak disertakan. Response juga berisi deadline, total nilai, attempt ID, status pengerjaan, dan nilai jika sudah dikumpulkan."
+          },
+          "response": []
+        },
+        {
+          "name": "Start Quiz",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "POST",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/quizzes/{{quizId}}/start",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "quizzes",
+                          "{{quizId}}",
+                          "start"
+                      ]
+                  },
+                  "description": "Memulai pengerjaan kuis. Response berisi attempt ID dan waktu mulai. Jika siswa sudah memiliki attempt yang masih berlangsung, endpoint mengembalikan attempt tersebut. Kuis yang sudah dikumpulkan tidak dapat dimulai kembali."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Quiz Answers",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "POST",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      },
+                      {
+                          "key": "Content-Type",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"answers\": [\n        {\n            \"question_id\": 1,\n            \"selected_option_ids\": [1]\n        },\n        {\n            \"question_id\": 2,\n            \"selected_option_ids\": [4, 5]\n        },\n        {\n            \"question_id\": 3,\n            \"answer\": \"Jawaban uraian siswa\"\n        }\n    ]\n}",
+                      "options": {
+                          "raw": {
+                              "language": "json"
+                          }
+                      }
+                  },
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/quizzes/{{quizId}}/submit",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "quizzes",
+                          "{{quizId}}",
+                          "submit"
+                      ]
+                  },
+                  "description": "Mengumpulkan seluruh jawaban kuis. Setiap soal wajib dikirim. Untuk pilihan ganda gunakan selected_option_ids berisi satu ID opsi, untuk pilihan ganda kompleks gunakan beberapa ID opsi, dan untuk uraian gunakan answer. Nilai pilihan ganda dan pilihan ganda kompleks dihitung otomatis, sedangkan uraian menunggu penilaian guru. Ganti ID soal dan opsi sesuai response detail kuis."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Quiz Result",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/classes/{{classId}}/quizzes/{{quizId}}/result",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "classes",
+                          "{{classId}}",
+                          "quizzes",
+                          "{{quizId}}",
+                          "result"
+                      ]
+                  },
+                  "description": "Mengambil hasil pengerjaan kuis milik siswa. Response berisi nilai, waktu pengumpulan, jawaban siswa, pilihan jawaban, kunci jawaban, skor maksimal setiap soal, dan informasi apakah soal uraian sudah dinilai guru."
           },
           "response": []
         }
@@ -583,17 +1178,17 @@
       ]
     },
     {
-      "name": "Teacher Class Material",
+      "name": "Teacher Class Topic",
       "item": [
         {
-          "name": "History",
+          "name": "Get Topics",
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]
@@ -607,726 +1202,29 @@
               }
             ],
             "url": {
-              "raw": "{{api}}/teacher/classes/1/materials",
+              "raw": "{{api}}/teacher/classes/{{classId}}/topics",
               "host": [
                 "{{api}}"
               ],
               "path": [
                 "teacher",
                 "classes",
-                "1",
-                "materials"
+                "{{classId}}",
+                "topics"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Create Material",
+          "name": "Create Topic",
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "topic_id",
-                  "value": "1",
-                  "type": "text"
-                },
-                {
-                  "key": "title",
-                  "value": "Materi Bahasa Indonesia",
-                  "type": "text"
-                },
-                {
-                  "key": "description",
-                  "value": "Materi pembelajaran Bahasa Indonesia",
-                  "type": "text"
-                },
-                {
-                  "key": "is_published",
-                  "value": "false",
-                  "type": "text"
-                },
-                {
-                  "key": "files[]",
-                  "type": "file",
-                  "src": ""
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Show Material",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update Material",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "_method",
-                  "value": "PUT",
-                  "type": "text"
-                },
-                {
-                  "key": "topic_id",
-                  "value": "1",
-                  "type": "text"
-                },
-                {
-                  "key": "title",
-                  "value": "Materi Bahasa Indonesia Updated",
-                  "type": "text"
-                },
-                {
-                  "key": "description",
-                  "value": "Materi yang telah diperbarui",
-                  "type": "text"
-                },
-                {
-                  "key": "is_published",
-                  "value": "false",
-                  "type": "text"
-                },
-                {
-                  "key": "files[]",
-                  "type": "file",
-                  "src": ""
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Publish Material",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials/1/publish",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials",
-                "1",
-                "publish"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Material File",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials/1/files/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials",
-                "1",
-                "files",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Material",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/materials/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "materials",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Teacher Class Assignment",
-      "item": [
-        {
-          "name": "History",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create Assignment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "topic_id",
-                  "value": "1",
-                  "type": "text"
-                },
-                {
-                  "key": "title",
-                  "value": "Tugas Membuat Database",
-                  "type": "text"
-                },
-                {
-                  "key": "description",
-                  "value": "Buat database sederhana menggunakan MySQL.",
-                  "type": "text"
-                },
-                {
-                  "key": "start_at",
-                  "value": "2026-10-01 08:00:00",
-                  "type": "text"
-                },
-                {
-                  "key": "deadline",
-                  "value": "2026-10-08 23:59:00",
-                  "type": "text"
-                },
-                {
-                  "key": "max_score",
-                  "value": "100",
-                  "type": "text"
-                },
-                {
-                  "key": "assign_to",
-                  "value": "all",
-                  "type": "text"
-                },
-                {
-                  "key": "is_published",
-                  "value": "true",
-                  "type": "text"
-                },
-                {
-                  "key": "files[]",
-                  "type": "file",
-                  "src": ""
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Show Assignment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update Assignment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "_method",
-                  "value": "PUT",
-                  "type": "text"
-                },
-                {
-                  "key": "topic_id",
-                  "value": "1",
-                  "type": "text"
-                },
-                {
-                  "key": "title",
-                  "value": "Tugas Membuat Database Updated",
-                  "type": "text"
-                },
-                {
-                  "key": "description",
-                  "value": "Buat database sederhana menggunakan MySQL dan dokumentasikan hasilnya.",
-                  "type": "text"
-                },
-                {
-                  "key": "start_at",
-                  "value": "2026-10-01 08:00:00",
-                  "type": "text"
-                },
-                {
-                  "key": "deadline",
-                  "value": "2026-10-10 23:59:00",
-                  "type": "text"
-                },
-                {
-                  "key": "max_score",
-                  "value": "100",
-                  "type": "text"
-                },
-                {
-                  "key": "assign_to",
-                  "value": "all",
-                  "type": "text"
-                },
-                {
-                  "key": "is_published",
-                  "value": "true",
-                  "type": "text"
-                },
-                {
-                  "key": "files[]",
-                  "type": "file",
-                  "src": ""
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Publish Assignment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1/publish",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1",
-                "publish"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Assignment File",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1/files/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1",
-                "files",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Assignment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Submissions",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1/submissions",
-              "host": [
-                "{{api}}"
-              ],
-              "path": [
-                "teacher",
-                "classes",
-                "1",
-                "assignments",
-                "1",
-                "submissions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Grade Submission",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "1|vU2mWiRI9iJq58jBN7MOPCVls9zaIUhcBZhtmjWud0a6bc7b",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]
@@ -1344,29 +1242,150 @@
                 "type": "text"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"score\": 90,\n  \"feedback\": \"Pengerjaan sudah baik, tetapi bagian relasi tabel perlu diperbaiki.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "{{api}}/teacher/classes/1/assignments/1/submissions/1/grade",
+              "raw": "{{api}}/teacher/classes/{{classId}}/topics",
               "host": [
                 "{{api}}"
               ],
               "path": [
                 "teacher",
                 "classes",
-                "1",
-                "assignments",
-                "1",
-                "submissions",
-                "1",
-                "grade"
+                "{{classId}}",
+                "topics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bab 1 - Pengenalan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Show Topic",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/topics/{{topicId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "topics",
+                "{{topicId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Topic",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/topics/{{topicId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "topics",
+                "{{topicId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bab 1 - Pengenalan (Revisi)\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Topic",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/topics/{{topicId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "topics",
+                "{{topicId}}"
               ]
             }
           },
@@ -1375,7 +1394,1651 @@
       ]
     },
     {
-      "name": "Student Attendence",
+      "name": "Teacher Class Material",
+      "item": [
+        {
+          "name": "Get Materials",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials"
+              ]
+            },
+            "description": "Mengambil daftar materi dalam kelas digital."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Materi Pembelajaran Bab 1",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Materi pengenalan untuk pembelajaran.",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "files",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "description": "Body form-data. Untuk mengunggah beberapa file, tambahkan beberapa baris dengan key files (type File). Maksimal 10 file, masing-masing maksimal 20 MB. Format: pdf, ppt, pptx, doc, docx, xls, xlsx, txt, jpg, jpeg, png."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials/{{materialId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials",
+                "{{materialId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials/{{materialId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials",
+                "{{materialId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Materi Pembelajaran Bab 1 - Revisi",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Deskripsi materi yang telah diperbarui.",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "files",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "description": "Menggunakan POST + _method=PUT agar upload file multipart dapat diproses Laravel. topic_id wajib sesuai validasi controller. Field lain dapat disesuaikan; file baru ditambahkan, bukan menggantikan file lama."
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials/{{materialId}}/publish",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials",
+                "{{materialId}}",
+                "publish"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Material",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials/{{materialId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials",
+                "{{materialId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Material File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/materials/{{materialId}}/files/{{fileId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "materials",
+                "{{materialId}}",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "description": "Menghapus satu file dari materi. Pastikan route custom destroyFile sudah didaftarkan di routes/api.php: DELETE classes/{classId}/materials/{materialId}/files/{fileId}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teacher Class Assignment",
+      "item": [
+        {
+          "name": "Get Class Students (for assignment recipient selection)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/students",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "students"
+              ]
+            },
+            "description": "Mengambil siswa yang tergabung dalam kelas digital. Gunakan student id dari response untuk field student_ids[] jika assign_to=selected."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Assignments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments"
+              ]
+            },
+            "description": "Mengambil daftar tugas beserta jumlah submission."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Tugas 1 - Pengenalan Materi",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Kerjakan tugas sesuai instruksi yang diberikan.",
+                  "type": "text"
+                },
+                {
+                  "key": "start_at",
+                  "value": "2026-11-14 08:00:00",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-11-21 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "max_score",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "student_ids[]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "files[]",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            },
+            "description": "Gunakan form-data. assign_to dapat bernilai all atau selected. Jika selected, ubah assign_to menjadi selected dan aktifkan/isi student_ids[] dengan ID siswa anggota kelas (tambahkan baris student_ids[] untuk setiap siswa). files[] dapat diulang untuk beberapa file; maksimal 3 file, masing-masing maksimal 20 MB. File opsional."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Tugas 1 - Pengenalan Materi (Revisi)",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Instruksi tugas yang telah diperbarui.",
+                  "type": "text"
+                },
+                {
+                  "key": "start_at",
+                  "value": "2026-11-14 08:00:00",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-11-22 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "max_score",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "is_published",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "student_ids[]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "files[]",
+                  "value": "",
+                  "type": "file",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Gunakan POST + _method=PUT agar Laravel memproses multipart/form-data. Field dapat dihapus jika tidak ingin mengubahnya. Jika assign_to=selected, kirim student_ids[] yang merupakan anggota kelas. File baru ditambahkan; maksimal total 3 file. Tugas tidak dapat diubah jika sudah memiliki submission."
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}/publish",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}",
+                "publish"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Assignment Submissions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}/submissions",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}",
+                "submissions"
+              ]
+            },
+            "description": "Mengambil daftar pengumpulan siswa pada tugas."
+          },
+          "response": []
+        },
+        {
+          "name": "Grade Submission",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}/submissions/{{submissionId}}/grade",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}",
+                "submissions",
+                "{{submissionId}}",
+                "grade"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "score",
+                  "value": "85",
+                  "type": "text"
+                },
+                {
+                  "key": "feedback",
+                  "value": "Pekerjaan sudah baik. Perhatikan kembali bagian kesimpulan.",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Body form-data. score wajib integer dari 0 sampai max_score tugas. feedback opsional, maksimal 5000 karakter."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Assignment File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}/files/{{fileId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "description": "Menghapus satu file tugas. Tidak dapat dilakukan jika tugas sudah memiliki submission."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/assignments/{{assignmentId}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "assignments",
+                "{{assignmentId}}"
+              ]
+            },
+            "description": "Menghapus tugas dan file fisiknya. Tidak dapat dilakukan jika tugas sudah memiliki submission."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teacher Class Quiz",
+      "item": [
+        {
+          "name": "Get Class Students (for quiz recipient selection)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/students",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "students"
+              ]
+            },
+            "description": "Mengambil daftar siswa anggota kelas digital untuk pemilihan penerima kuis. CATATAN: Endpoint ini belum tersedia sebagai method route khusus pada controller yang diberikan. Controller sudah memiliki method getStudents(), tetapi perlu didaftarkan pada route."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Quizzes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes"
+              ]
+            },
+            "description": "Mengambil seluruh kuis dalam kelas digital beserta topik, soal, pilihan jawaban, daftar siswa penerima, dan jumlah pengerjaan."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Quiz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Kuis Bab 1 - Pengenalan",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Kerjakan soal dengan teliti.",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-11-21 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "student_ids[]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "questions[0][question]",
+                  "value": "Apa kepanjangan dari HTML?",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][type]",
+                  "value": "multiple_choice",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][option]",
+                  "value": "Hyper Text Markup Language",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][is_correct]",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][option]",
+                  "value": "High Text Machine Language",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][is_correct]",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][2][option]",
+                  "value": "Hyper Transfer Markup Language",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][2][is_correct]",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][image]",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                },
+                {
+                  "key": "questions[1][question]",
+                  "value": "Jelaskan fungsi HTML!",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[1][type]",
+                  "value": "essay",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[1][image]",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Membuat kuis dalam bentuk draft. Gunakan form-data. assign_to bernilai all atau selected. Jika selected, aktifkan student_ids[] dan masukkan ID siswa anggota kelas. Tipe soal: multiple_choice, multiple_choice_complex, atau essay. Soal PG wajib memiliki minimal 2 opsi dan tepat 1 jawaban benar. Soal PGK wajib memiliki minimal 2 opsi dan minimal 1 jawaban benar. Soal essay tidak membutuhkan opsi. Gambar soal dan opsi opsional, format JPG/JPEG/PNG maksimal 2 MB."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Quiz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}"
+              ]
+            },
+            "description": "Mengambil detail kuis beserta soal, opsi jawaban, gambar, dan daftar siswa penerima."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Quiz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Kuis Bab 1 - Revisi",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Deskripsi kuis yang telah diperbarui.",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "2026-11-22 23:59:00",
+                  "type": "text"
+                },
+                {
+                  "key": "assign_to",
+                  "value": "all",
+                  "type": "text"
+                },
+                {
+                  "key": "student_ids[]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "questions[0][id]",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][question]",
+                  "value": "Apa kepanjangan dari HTML?",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][type]",
+                  "value": "multiple_choice",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][order]",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][id]",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][option]",
+                  "value": "Hyper Text Markup Language",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][is_correct]",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][order]",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][id]",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][option]",
+                  "value": "High Text Machine Language",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][is_correct]",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][1][order]",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][image]",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                },
+                {
+                  "key": "questions[0][remove_image]",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "questions[0][options][0][image]",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                },
+                {
+                  "key": "questions[0][options][0][remove_image]",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Gunakan POST + _method=PUT dengan form-data. Field yang tidak dikirim tidak akan diubah. Jika questions dikirim, seluruh daftar soal akan disinkronkan: soal lama yang tidak dikirim akan dihapus. Gunakan id untuk memperbarui soal/opsi lama. Tanpa id, data dianggap soal/opsi baru. Gunakan remove_image=true untuk menghapus gambar lama. Kuis tidak dapat diubah jika sudah ada attempt siswa. Jika assign_to=selected, kirim student_ids[]."
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Quiz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}/publish",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}",
+                "publish"
+              ]
+            },
+            "description": "Memublikasikan kuis. Kuis wajib memiliki judul, deskripsi, deadline masa depan, tujuan penugasan, minimal satu soal, dan konfigurasi opsi yang valid. Jika assign_to=selected, minimal satu siswa harus dipilih."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Quiz Attempts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}/attempts",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}",
+                "attempts"
+              ]
+            },
+            "description": "Mengambil daftar pengerjaan siswa pada kuis beserta nama siswa, waktu pengumpulan, status, dan nilai."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Quiz Attempt",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}/attempts/{{attemptId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}",
+                "attempts",
+                "{{attemptId}}"
+              ]
+            },
+            "description": "Mengambil detail pengerjaan siswa, jawaban, pilihan yang dipilih, kunci jawaban, gambar, serta skor per soal."
+          },
+          "response": []
+        },
+        {
+          "name": "Grade Quiz Answer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}/attempts/{{attemptId}}/answers/{{answerId}}/grade",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}",
+                "attempts",
+                "{{attemptId}}",
+                "answers",
+                "{{answerId}}",
+                "grade"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "score",
+                  "value": "10",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Memberikan atau memperbarui skor jawaban siswa, khususnya soal essay. score wajib berupa angka minimal 0 dan tidak boleh melebihi max_score soal. Nilai akhir attempt dihitung dari total skor seluruh jawaban, maksimal 100."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Quiz",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/teacher/classes/{{classId}}/quizzes/{{quizId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "teacher",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}"
+              ]
+            },
+            "description": "Menghapus kuis beserta soal, opsi jawaban, gambar fisik, dan relasi siswa. Tidak dapat dilakukan jika kuis sudah memiliki pengerjaan siswa."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Parent Class Content",
+      "item": [
+        {
+          "name": "Get Child Class Contents",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/contents",
+                      "host": ["{{api}}"],
+                      "path": ["contents"]
+                  },
+                  "description": "Mengambil daftar tugas dan kuis dari seluruh kelas digital yang diikuti anak yang terhubung dengan akun orang tua/wali."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Child Class Contents by Student ID",
+          "request": {
+                  "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                          {
+                              "key": "token",
+                              "value": "{{token}}",
+                              "type": "string"
+                          }
+                      ]
+                  },
+                  "method": "GET",
+                  "header": [
+                      {
+                          "key": "Accept",
+                          "value": "application/json",
+                          "type": "text"
+                      }
+                  ],
+                  "url": {
+                      "raw": "{{api}}/children/{{studentId}}/contents",
+                      "host": ["{{api}}"],
+                      "path": [
+                          "children",
+                          "{{studentId}}",
+                          "contents"
+                      ]
+                  },
+                  "description": "Mengambil daftar tugas dan kuis berdasarkan ID anak. Orang tua/wali hanya dapat mengakses data anak yang terhubung dengan akunnya."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Parent Class Assignment",
+      "item": [
+        {
+          "name": "Get Child Assignment Detail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/children/{{studentId}}/assignments/{{assignmentId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "children",
+                "{{studentId}}",
+                "assignments",
+                "{{assignmentId}}"
+              ]
+            },
+            "description": "Mengambil detail tugas anak yang terhubung dengan akun orang tua/wali. Response berisi informasi anak, detail tugas, file tugas dari guru, serta data pengumpulan dan nilai anak jika sudah dikumpulkan."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Parent Class Quiz",
+      "item": [
+        {
+          "name": "Get Child Class Quizzes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/children/{{studentId}}/classes/{{classId}}/quizzes",
+              "host": ["{{api}}"],
+              "path": [
+                "children",
+                "{{studentId}}",
+                "classes",
+                "{{classId}}",
+                "quizzes"
+              ]
+            },
+            "description": "Mengambil daftar kuis yang tersedia untuk anak di kelas tertentu, termasuk status pengerjaan (not_started, in_progress, submitted), waktu mulai, waktu pengumpulan, dan skor."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Child Quiz Detail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/children/{{studentId}}/classes/{{classId}}/quizzes/{{quizId}}",
+              "host": ["{{api}}"],
+              "path": [
+                "children",
+                "{{studentId}}",
+                "classes",
+                "{{classId}}",
+                "quizzes",
+                "{{quizId}}"
+              ]
+            },
+            "description": "Mengambil detail kuis anak, informasi kelas dan mata pelajaran, status attempt, skor, daftar pertanyaan, pilihan jawaban, serta jawaban yang dipilih anak. Kunci jawaban ditampilkan jika anak sudah mengumpulkan kuis."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Student Attendance",
       "item": [
         {
           "name": "History",

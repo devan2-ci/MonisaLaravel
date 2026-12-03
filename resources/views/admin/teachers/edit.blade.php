@@ -1175,6 +1175,195 @@
     |--------------------------------------------------------------------------
     */
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tampilkan / sembunyikan panel tambah jadwal
+    |--------------------------------------------------------------------------
+    */
+    function toggleAddSchedulePanel(mapelId)
+    {
+        const panel = document.getElementById(`add-schedule-panel-${mapelId}`);
+
+        if (!panel) {
+            console.error(`Panel jadwal untuk mapel ${mapelId} tidak ditemukan.`);
+            return;
+        }
+
+        panel.classList.toggle('hidden');
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tambahkan kelas dan jadwal baru
+    |--------------------------------------------------------------------------
+    */
+    function addScheduleForSelectedClass(mapelId)
+    {
+        const panel = document.getElementById(`add-schedule-panel-${mapelId}`);
+        const rombelSelect = document.getElementById(`add-rombel-${mapelId}`);
+        const scheduleCard = document.querySelector(
+            `.edit-schedule-card[data-mapel-id="${mapelId}"]`
+        );
+
+        if (!panel || !rombelSelect || !scheduleCard) {
+            console.error('Elemen untuk menambahkan jadwal tidak ditemukan.');
+            return;
+        }
+
+        const rombelId = rombelSelect.value;
+
+        if (!rombelId) {
+            alert('Silakan pilih kelas terlebih dahulu.');
+            return;
+        }
+
+        const rombel = rombels.find(item => String(item.id) === String(rombelId));
+
+        if (!rombel) {
+            alert('Kelas yang dipilih tidak ditemukan.');
+            return;
+        }
+
+        const container = scheduleCard.querySelector('.edit-class-container');
+
+        if (!container) {
+            console.error('Container jadwal tidak ditemukan.');
+            return;
+        }
+
+        // Cegah kelas yang sama ditambahkan dua kali pada mata pelajaran ini.
+        let classGroup = container.querySelector(
+            `.edit-class-group[data-rombel-id="${rombelId}"]`
+        );
+
+        if (!classGroup) {
+            const emptyState = container.querySelector('.edit-empty-schedule');
+
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            classGroup = document.createElement('div');
+            classGroup.className = 'edit-class-group rounded-lg border border-gray-200';
+            classGroup.dataset.rombelId = rombelId;
+
+            classGroup.innerHTML = `
+                <div class="border-b bg-gray-50 px-4 py-3">
+                    <span class="font-semibold text-gray-800">${rombel.name}</span>
+                </div>
+
+                <div class="grid grid-cols-[1fr_1fr_1.5fr_1.5fr_50px] gap-3 border-b px-4 py-3 text-sm font-semibold text-gray-600">
+                    <div>Hari</div>
+                    <div>Jam Mulai</div>
+                    <div>Jam Selesai</div>
+                    <div>-</div>
+                    <div></div>
+                </div>
+
+                <div
+                    class="edit-class-schedule-list"
+                    data-mapel-id="${mapelId}"
+                    data-rombel-id="${rombelId}"
+                ></div>
+            `;
+
+            container.appendChild(classGroup);
+        }
+
+        const scheduleList = classGroup.querySelector('.edit-class-schedule-list');
+
+        if (!scheduleList) {
+            console.error('Daftar jadwal kelas tidak ditemukan.');
+            return;
+        }
+
+        const index = editScheduleIndex++;
+        const scheduleKey = `${mapelId}_${rombelId}_${index}`;
+
+        const dayOptions = days.map(day => `
+            <option value="${day}">
+                ${day.charAt(0).toUpperCase() + day.slice(1)}
+            </option>
+        `).join('');
+
+        const periodOptions = periods.map(period => `
+            <option value="${period.id}">
+                ${period.jam_ke}
+                (${period.jam_mulai}-${period.jam_selesai})
+            </option>
+        `).join('');
+
+        const row = document.createElement('div');
+        row.className = 'edit-schedule-row grid grid-cols-[1fr_1fr_1.5fr_1.5fr_50px] items-center gap-3 border-b px-4 py-3 last:border-b-0';
+        row.dataset.existing = 'false';
+
+        row.innerHTML = `
+            <input
+                type="hidden"
+                name="schedules[${scheduleKey}][school_mapel_id]"
+                value="${mapelId}"
+            >
+
+            <input
+                type="hidden"
+                name="schedules[${scheduleKey}][rombel_id]"
+                value="${rombelId}"
+            >
+
+            <div>
+                <select
+                    name="schedules[${scheduleKey}][hari]"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    required
+                >
+                    ${dayOptions}
+                </select>
+            </div>
+
+            <div>
+                <select
+                    name="schedules[${scheduleKey}][lesson_period_start_id]"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    required
+                >
+                    ${periodOptions}
+                </select>
+            </div>
+
+            <div>
+                <select
+                    name="schedules[${scheduleKey}][lesson_period_end_id]"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    required
+                >
+                    ${periodOptions}
+                </select>
+            </div>
+
+            <div class="text-center text-gray-400">-</div>
+
+            <div class="text-center">
+                <button
+                    type="button"
+                    onclick="removeEditScheduleRow(this)"
+                    class="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                    title="Hapus jadwal"
+                >
+                    🗑
+                </button>
+            </div>
+        `;
+
+        scheduleList.appendChild(row);
+
+        // Kosongkan pilihan dan tutup panel setelah jadwal berhasil ditambahkan.
+        rombelSelect.value = '';
+        panel.classList.add('hidden');
+    }
+
+
     function addEditScheduleRow(mapelId)
     {
         const card =

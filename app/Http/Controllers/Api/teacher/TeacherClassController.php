@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TeacherClass;
 use App\Models\TeacherSchedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TeacherClassController extends Controller
@@ -127,11 +128,36 @@ class TeacherClassController extends Controller
             ], 403);
         }
 
-        $classes = TeacherClass::with(['rombel.schoolMajor.major', 'schoolMapel.masterMapel',])
+        $classes = TeacherClass::query()
             ->where('teacher_id', $teacher->id)
-            ->where('school_id', $teacher->school_id)
+            ->with([
+                'schoolMapel.masterMapel',
+                'rombel.schoolMajor.major',
+                'students.user',        
+            ])
+            ->withCount('students')    
             ->latest()
-            ->get();
+            ->get()
+            ->each(function ($class) { 
+                $class->setAttribute(
+                    'student_previews',
+                    $class->students
+                        ->sortBy(fn ($s) => strtolower($s->user?->name ?? $s->name ?? ''))
+                        ->take(3)
+                        ->map(function ($s) {
+                            $photo = $s->photo ?? $s->user?->photo;
+
+                            return [
+                                'id' => $s->id,
+                                'name' => $s->user?->name ?? $s->name,
+                                'photo' => $photo ? Storage::url($photo) : null,
+                            ];
+                        })
+                        ->values()
+                );
+
+                $class->makeHidden('students');
+            });
 
         return response()->json([
             'success' => true,
@@ -324,6 +350,7 @@ class TeacherClassController extends Controller
 
         // Cek duplikat
         $exists = TeacherClass::where('teacher_id', $teacher->id)
+            ->where('id', '!=', $class->id)
             ->where('rombel_id', $rombelId)
             ->where('school_mapel_id', $schoolMapelId)
             ->where('tahun_ajaran', $tahunAjaran)

@@ -56,6 +56,7 @@ class GuardianController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'username' => $validated['name'] . rand(10, 99),
+            'phone' => $validated['phone'],
             'email' => $validated['email'],
             'password' =>Hash::make($validated['phone']), 
         ]);
@@ -135,6 +136,7 @@ class GuardianController extends Controller
         $user = $guardian->user;
         $user->update([
             'name' => $validated['name'],
+            'phone' => $validated['phone'],
             'email' => $validated['email'],
         ]);
 

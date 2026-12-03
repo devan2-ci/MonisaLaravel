@@ -20,12 +20,14 @@ class StudentFactory extends Factory
         $name = $this->faker->name();
         $no_hp = $this->faker->unique()->numerify('0###########');
         $email = $nisn . '@monisa.com';
+        $gender = $this->faker->randomElement(['l', 'p']);
         $user = User::factory()->create([
             'email' => $email,
             'password' => Hash::make($nisn),
             'name' => $name,
             'username' => $nisn,
             'phone' => $no_hp,
+            'gender' => $gender,
         ]);
 
         $user->assignRole('student');
@@ -35,7 +37,7 @@ class StudentFactory extends Factory
             'nis' => $this->faker->unique()->numerify('2026#####'),
             'nisn' => $nisn,
             'email' => $email,
-            'gender' => $this->faker->randomElement(['l', 'p']),
+            'gender' => $gender,
             'tanggal_lahir' => $this->faker->date('Y-m-d', '2009-12-31'),
             'alamat' => $this->faker->address(),
             'no_hp' => $no_hp,

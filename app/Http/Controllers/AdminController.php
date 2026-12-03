@@ -43,6 +43,7 @@ class AdminController extends Controller
 
         DB::transaction(function () use ($validated) {
             $user = User::create([
+                'name' => $validated['name'],
                 'username' => $validated['username'],
                 'email' => $validated['email'],
                 'password' => bcrypt($validated['password']),

@@ -14,6 +14,8 @@ class Attendance extends Model
 
     protected $guarded = [];
 
+    protected $casts = ['tanggal' => 'date:Y-m-d'];
+
     public function student()
     {
         return $this->belongsTo(Student::class, 'student_id');

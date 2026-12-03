@@ -70,6 +70,8 @@ class StudentController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
+            'username' => $validated['nisn'],
+            'gender' => $validated['gender'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['nisn']),
             'phone' => $validated['no_hp'],
@@ -152,6 +154,7 @@ class StudentController extends Controller
         $user = $student->user;
         $user->update([
             'name' => $validated['name'],
+            'gender' => $validated['gender'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['nisn']),
             'phone' => $validated['no_hp'],

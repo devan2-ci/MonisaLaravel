@@ -23,6 +23,14 @@ class User extends Authenticatable
     protected $guarded = [];
 
     /**
+     * Token perangkat untuk Firebase Cloud Messaging.
+     */
+    public function routeNotificationForFcm()
+    {
+        return $this->fcm_token;
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
@@ -30,6 +38,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'fcm_token',
     ];
 
     /**
@@ -64,4 +73,5 @@ class User extends Authenticatable
     {
         return $this->hasOne(Guardian::class);
     }
+    
 }

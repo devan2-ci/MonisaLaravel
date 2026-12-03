@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TeacherClass;
 use App\Models\TeacherClassMaterial;
 use App\Models\TeacherClassTopic;
+use App\Notifications\MonisaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -37,6 +38,51 @@ class TeacherClassMaterialController extends Controller
         return $teacherClass;
     }
 
+    /**
+     * Kirim notifikasi materi baru kepada seluruh siswa yang tergabung dalam Class Digital.
+     */
+    private function notifyStudentsAboutMaterial(TeacherClass $teacherClass, TeacherClassMaterial $material) 
+    {
+        $students = $teacherClass->students()
+            ->with('user')
+            ->get();
+
+        $teacher = $teacherClass->teacher;
+        $teacherName = $teacher?->user?->name ?? 'Guru';
+
+        foreach ($students as $student) {
+            if (!$student->user) {
+                continue;
+            }
+
+            $student->user->notify(new MonisaNotification([
+                'type' => 'material_published',
+                'title' => 'Materi Baru Tersedia!',
+                'message' => "{$teacherName} telah membagikan materi {$material->title} di kelas {$teacherClass->name}.",
+
+                'actor' => [
+                    'name' => $teacherName,
+                    'photo' => $teacher?->user?->photo
+                        ? Storage::url($teacher->user->photo)
+                        : null,
+                ],
+
+                'context' => [
+                    'teacher_class_id' => $teacherClass->id,
+                    'class_name' => $teacherClass->name,
+                    'material_id' => $material->id,
+                    'activity_name' => $material->title,
+                ],
+
+                'action' => [
+                    'screen' => 'material_detail',
+                    'teacher_class_id' => $teacherClass->id,
+                    'material_id' => $material->id,
+                ],
+            ]));
+        }
+    }
+
     private function getTopic(Request $request, int $classId, int $topicId) 
     {
         $teacherClass = $this->getTeacherClass(
@@ -66,6 +112,7 @@ class TeacherClassMaterialController extends Controller
             'id' => $material->id,
             'teacher_class_id' => $material->teacher_class_id,
             'teacher' => $material->teacherClass->teacher?->user ? [
+                'id' => $material->teacherClass->teacher->id,
                 'name' => $material->teacherClass->teacher->user->name,
                 'photo' => $material->teacherClass->teacher->user->photo
                     ? Storage::url($material->teacherClass->teacher->user->photo)
@@ -140,8 +187,8 @@ class TeacherClassMaterialController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'is_published' => 'nullable|boolean',
-            'files' => 'nullable|array|max:10',
-            'files.*' => 'file|max:20480|mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,txt,jpg,jpeg,png',
+            'files' => 'nullable|array|max:3',
+            'files.*' => 'file|max:20480|mimes:pdf',
         ]);
 
         $topic = TeacherClassTopic::where('id', $validated['topic_id'])
@@ -177,6 +224,13 @@ class TeacherClassMaterialController extends Controller
                     'file_size' => $file->getSize(),
                 ]);
             }
+        }
+
+        if ($material->is_published) {
+            $this->notifyStudentsAboutMaterial(
+                $teacherClass,
+                $material
+            );
         }
 
         $material->load('files', 'topic');
@@ -235,14 +289,20 @@ class TeacherClassMaterialController extends Controller
             ], 404);
         }
 
+        $messages = [
+            'files.max' => 'Maksimal 3 file untuk setiap materi.',
+            'files.*.mimes' => 'File materi harus berformat PDF.',
+            'files.*.max' => 'Ukuran file maksimal 20 MB.',
+        ];
+
         $validated = $request->validate([
             'topic_id' => 'required|integer|exists:teacher_class_topics,id',
             'title' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|nullable|string',
             'is_published' => 'sometimes|boolean',
-            'files' => 'nullable|array|max:10',
-            'files.*' => 'file|max:20480|mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,txt,jpg,jpeg,png',
-        ]);
+            'files' => 'nullable|array|max:3',
+            'files.*' => 'file|max:20480|mimes:pdf',
+        ], $messages);
 
         if (isset($validated['topic_id'])) {
             $topic = TeacherClassTopic::where('id', $validated['topic_id'])
@@ -256,6 +316,17 @@ class TeacherClassMaterialController extends Controller
                 ], 404);
             }
         }
+
+        $newFileCount = $request->hasFile('files') ? count($request->file('files')) : 0;
+
+        if ($material->files()->count() + $newFileCount > 3) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Maksimal 3 file untuk setiap materi.',
+            ], 422);
+        }
+
+        $wasPublished = $material->is_published;
 
         $material->update([
             'topic_id' => $validated['topic_id'] ?? $material->topic_id,
@@ -278,6 +349,14 @@ class TeacherClassMaterialController extends Controller
                     'file_size' => $file->getSize(),
                 ]);
             }
+        }
+
+        // Kirim notifikasi jika status berubah draft -> published.
+        if (!$wasPublished && $material->is_published) {
+            $this->notifyStudentsAboutMaterial(
+                $teacherClass,
+                $material
+            );
         }
 
         $material->load('files');
@@ -309,9 +388,18 @@ class TeacherClassMaterialController extends Controller
             ], 404);
         }
 
+        $wasPublished = $material->is_published;
+
         $material->update([
             'is_published' => true,
         ]);
+
+        if (!$wasPublished) {
+            $this->notifyStudentsAboutMaterial(
+                $teacherClass,
+                $material
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -358,12 +446,8 @@ class TeacherClassMaterialController extends Controller
     /**
      * Hapus satu file materi.
      */
-    public function destroyFile(
-        Request $request,
-        int $classId,
-        int $materialId,
-        int $fileId
-    ) {
+    public function destroyFile(Request $request, int $classId, int $materialId, int $fileId) 
+    {
         $teacherClass = $this->getTeacherClass(
             $request,
             $classId
@@ -406,6 +490,5 @@ class TeacherClassMaterialController extends Controller
             'message' => 'File materi berhasil dihapus.',
         ]);
     }
-
     
 }

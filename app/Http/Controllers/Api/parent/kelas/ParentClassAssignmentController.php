@@ -62,7 +62,7 @@ class ParentClassAssignmentController extends Controller
                     });
             })
             ->with([
-                'teacherClass.schoolMapel',
+                'teacherClass.schoolMapel.masterMapel',
                 'files',
                 'submissions' => function ($query) use ($student) {
                     $query->where('student_id', $student->id)
@@ -72,6 +72,7 @@ class ParentClassAssignmentController extends Controller
             ->firstOrFail();
 
         $submission = $assignment->submissions->first();
+        $photo = $student->photo ?? $student->user?->photo;
 
         return response()->json([
             'success' => true,
@@ -80,6 +81,7 @@ class ParentClassAssignmentController extends Controller
                 'student' => [
                     'id' => $student->id,
                     'name' => $student->user?->name,
+                    'photo' => $photo ? Storage::url($photo) : null,
                 ],
                 'assignment' => [
                     'id' => $assignment->id,
@@ -87,7 +89,7 @@ class ParentClassAssignmentController extends Controller
                     'description' => $assignment->description,
                     'class_id' => $assignment->teacher_class_id,
                     'class_name' => $assignment->teacherClass?->name,
-                    'subject' => $assignment->teacherClass?->schoolMapel?->name,
+                    'subject' => $assignment->teacherClass?->schoolMapel?->masterMapel?->name,
                     'start_at' => $assignment->start_at,
                     'deadline' => $assignment->deadline,
                     'max_score' => $assignment->max_score,

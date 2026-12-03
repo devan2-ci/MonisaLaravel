@@ -4,13 +4,31 @@ namespace App\Http\Controllers\Api\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Guardian;
 use App\Models\Rombel;
+use App\Notifications\MonisaNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class AttendanceController extends Controller
 {
+    // Format kelas
+    private function formatRombel($rombel): ?string
+    {
+        if (!$rombel) {
+            return null;
+        }
+
+        return trim(preg_replace('/\s+/', ' ',
+            $rombel->jenjang . ' ' .
+            ($rombel->schoolMajor?->major?->kode_jur ?? '') . ' ' .
+            $rombel->name
+        ));
+    }
+
+    // Index
     public function index(Request $request)
     {
         $user = $request->user();
@@ -31,7 +49,7 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        $query = Attendance::with('rombel')->where('student_id', $student->id);
+        $query = Attendance::with('rombel.schoolMajor.major')->where('student_id', $student->id);
 
         if ($request->filled('year')) {
             $query->whereYear('tanggal', $request->year);
@@ -46,10 +64,14 @@ class AttendanceController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Data kehadiran berhasil diambil.',
-            'data' => $attendances,
+            'data' => $attendances->map(fn ($a) => array_merge($a->toArray(), [
+                'rombel_name' => $this->formatRombel($a->rombel),
+                'lampiran_url' => $a->lampiran ? Storage::url($a->lampiran) : null,
+            ]))->values(),
         ]);
     }
 
+    // Store
     public function store(Request $request)
     {
         $user = $request->user();
@@ -167,6 +189,50 @@ class AttendanceController extends Controller
             'lampiran' => $lampiran,
             'keterangan' => $request->keterangan,
         ]);
+
+        // Kirim notifikasi kepada orang tua / wali
+        $guardians = Guardian::with('user')->where('student_id', $student->id)->get();
+        $studentName = $student->user->name;
+        $statusLabel = $attendance->status;
+
+        foreach ($guardians as $guardian) {
+            if (!$guardian->user) {
+                continue;
+            }
+
+            try {
+                $guardian->user->notify(new MonisaNotification([
+                    'type' => 'child_attendance',
+                    'title' => 'Informasi Presensi',
+                    'message' => "{$studentName} telah melakukan presensi {$statusLabel} pada " .
+                        Carbon::parse($attendance->tanggal)->format('d-m-Y') .
+                        " pukul " .
+                        Carbon::parse($attendance->jam)->format('H:i') . ".",
+                    'actor' => [
+                        'id' => $student->user->id,
+                        'name' => $studentName,
+                        'role' => 'student',
+                        'photo' => $student->user->photo ? Storage::url($student->user->photo) : null,
+                    ],
+                    'context' => [
+                        'attendance_id' => $attendance->id,
+                        'student_id' => $student->id,
+                        'student_name' => $studentName,
+                        'rombel_id' => $rombel->id,
+                        'tanggal' => $attendance->tanggal,
+                        'jam' => $attendance->jam,
+                        'status' => $attendance->status,
+                        'keterangan' => $attendance->keterangan,
+                    ],
+                    'action' => [
+                        'screen' => 'child_attendance',
+                        'student_id' => $student->id,
+                    ],
+                ]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return response()->json([
             'success' => true,

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\student\kelas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\TeacherClass;
 use App\Models\TeacherClassAssignment;
+use App\Notifications\MonisaNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -50,6 +52,83 @@ class StudentClassAssignmentController extends Controller
         }
 
         return $teacherClass;
+    }
+
+    /**
+     * Kirim notifikasi submit tugas kepada guru.
+     */
+    private function notifyStudentAssignment(TeacherClassAssignment $assignment, Student $student): void
+    {
+        $student->loadMissing('user');
+        $studentName = $student->user->name;
+
+        // Ambil wali siswa
+        $guardians = Guardian::with('user')
+            ->where('student_id', $student->id)
+            ->get();
+
+        // Ambil guru kelas
+        $teacherClass = $assignment->teacherClass;
+        $teacherClass->loadMissing('teacher.user');
+        $teacherUser = $teacherClass->teacher?->user;
+
+        // Data context
+        $context = [
+            'assignment_id' => $assignment->id,
+            'teacher_class_id' => $teacherClass->id,
+            'student_id' => $student->id,
+            'student_name' => $studentName,
+            'assignment_title' => $assignment->title,
+            'start_at' => $assignment->start_at,
+            'deadline' => $assignment->deadline,
+        ];
+
+        $actor = [
+            'id'   => $student->user->id,
+            'name' => $studentName,
+            'role' => 'student',
+            'photo' => $student->user->photo ? Storage::url($student->user->photo) : null,
+        ];
+
+        // Notifikasi orang tua
+        foreach ($guardians as $guardian) {
+            try {
+                $guardian->user?->notify(new MonisaNotification([
+                    'type' => 'child_assignment',
+                    'title' => 'Tugas Selesai',
+                    'message' => "{$studentName} telah menyelesaikan tugas {$assignment->title}.",
+                    'actor' => $actor,
+                    'context' => $context,
+                    'action' => [
+                        'screen' => 'child_assignment',
+                        'student_id' => $student->id,
+                        'assignment_id' => $assignment->id,
+                    ],
+                ]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        // Notifikasi guru
+        if ($teacherUser) {
+            try {
+                $teacherUser->notify(new MonisaNotification([
+                    'type' => 'student_assignment',
+                    'title' => 'Tugas Baru untuk Siswa',
+                    'message' => "{$studentName} memiliki tugas baru: {$assignment->title}.",
+                    'actor' => $actor,
+                    'context' => $context,
+                    'action' => [
+                        'screen' => 'assignment_submissions',
+                        'teacher_class_id' => $teacherClass->id,
+                        'assignment_id' => $assignment->id,
+                    ],
+                ]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /**
@@ -112,6 +191,7 @@ class StudentClassAssignmentController extends Controller
             ] : null,
             'title' => $assignment->title,
             'description' => $assignment->description,
+            'created_at' => $assignment->created_at,
             'type' => 'file_submission',
             'start_at' => $assignment->start_at,
             'deadline' => $assignment->deadline,
@@ -187,6 +267,8 @@ class StudentClassAssignmentController extends Controller
         $student = $this->getStudent($request);
         $teacherClass = $this->getStudentClass($student, $classId);
 
+        $teacherClass->load('teacher.user');
+
         $assignment = $this->getAssignment(
             $teacherClass,
             $student,
@@ -198,13 +280,22 @@ class StudentClassAssignmentController extends Controller
             ->with('files')
             ->first();
 
+        $teacher = $teacherClass->teacher;
+        $teacherUser = $teacher?->user;
+        $photo = $teacher?->photo ?? $teacherUser?->photo;
+
+        $data = $this->formatAssignment($assignment, $submission);
+
+        $data['teacher'] = [
+            'id' => $teacher?->id,
+            'name' => $teacherUser?->name ?? $teacher?->name,
+            'photo' => $photo ? Storage::url($photo) : null,
+        ];
+
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil detail tugas.',
-            'data' => $this->formatAssignment(
-                $assignment,
-                $submission
-            ),
+            'data' => $data,
         ]);
     }
 
@@ -298,6 +389,12 @@ class StudentClassAssignmentController extends Controller
         }
 
         $submission->load('files');
+
+        try {
+            $this->notifyStudentAssignment($assignment, $student);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json([
             'success' => true,
