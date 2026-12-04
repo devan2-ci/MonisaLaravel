@@ -14,7 +14,7 @@
         </p>
     </div>
 
-    <div class="rounded-2xl bg-white shadow-sm border border-gray-100">
+    <div class="rounded-2xl bg-white shadow-sm border border-gray-100 card">
 
         <form action="{{ route('admins.update', $admin->id) }}" method="POST">
 
@@ -33,7 +33,7 @@
                         type="text"
                         name="name"
                         value="{{ old('name', $admin->name) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
 
                     @error('name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -50,7 +50,7 @@
                         type="email"
                         name="email"
                         value="{{ old('email', $admin->user->email) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
                 </div>
 
                 {{-- Username --}}
@@ -63,7 +63,7 @@
                         type="text"
                         name="username"
                         value="{{ old('username', $admin->user->username) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
                 </div>
 
                 {{-- Password --}}
@@ -75,7 +75,7 @@
                     <input
                         type="password"
                         name="password"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
                 </div>
 
                 {{-- Konfirmasi Password --}}
@@ -87,7 +87,7 @@
                     <input
                         type="password"
                         name="password_confirmation"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
                 </div>
 
                 {{-- Sekolah --}}
@@ -98,7 +98,7 @@
 
                     <select
                         name="school_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select">
 
                         <option value="{{ old('school_id', $admin->school_id) }}">Pilih Sekolah</option>
 
@@ -127,7 +127,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700">
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary">
 
                     Simpan
 

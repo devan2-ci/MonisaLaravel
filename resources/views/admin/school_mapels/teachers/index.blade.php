@@ -25,14 +25,14 @@
        <div class="flex gap-3">
             <a
                 href="{{ route('school_mapel.teachers.create', $schoolMapel->id) }}"
-                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 btn btn-primary"
             >
                 + Tambah
             </a>
 
             <a
                 href="{{ route('school_mapel.index') }}"
-                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 btn btn-primary"
             >
                 Kembali
             </a>
@@ -72,7 +72,7 @@
 
 
     {{-- Data Guru --}}
-    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
         <div class="border-b border-gray-100 px-6 py-5">
 

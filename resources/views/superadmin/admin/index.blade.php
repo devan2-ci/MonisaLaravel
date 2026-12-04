@@ -17,7 +17,7 @@
         </div>
 
         <a href="{{ route('admins.create') }}"
-            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700">
+            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 btn btn-primary">
 
             <span>+</span>
             Tambah Admin
@@ -27,7 +27,7 @@
     </div>
 
     {{-- Card --}}
-    <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
+    <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100 card">
 
         {{-- Search --}}
         <div class="border-b border-gray-100 p-5">
@@ -39,7 +39,7 @@
                     <input
                         type="text"
                         placeholder="Cari admin..."
-                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none">
+                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none form-control">
 
                 </div>
 
@@ -60,7 +60,7 @@
         {{-- Table --}}
         <div class="overflow-x-auto">
 
-            <table class="min-w-full">
+            <table class="min-w-full table table-vcenter card-table">
 
                 <thead>
 
@@ -130,7 +130,7 @@
 
                             <td class="px-6 py-5">
 
-                                <span class="inline-flex rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
+                                <span class="inline-flex rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700 badge bg-blue-lt">
 
                                     {{ $admin->school->nama }}
 
@@ -144,7 +144,7 @@
 
                                     <a
                                         href="{{ route('admins.edit',$admin->id) }}"
-                                        class="rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-100">
+                                        class="rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-100 btn btn-outline-primary btn-sm">
 
                                         Edit
 
@@ -159,7 +159,7 @@
 
                                         <button
                                             onclick="return confirm('Yakin ingin menghapus admin ini?')"
-                                            class="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100">
+                                            class="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 btn btn-outline-danger btn-sm">
 
                                             Hapus
 

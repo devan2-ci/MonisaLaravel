@@ -15,7 +15,7 @@
         </p>
     </div>
 
-    <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+    <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
         <form action="{{ route('schools.update', $school->id) }}" method="POST" enctype="multipart/form-data">
 
@@ -39,7 +39,7 @@
                                 name="kode_sekolah"
                                 value="{{ old('kode_sekolah', $school->kode_sekolah) }}"
                                 maxlength="8"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
 
                             @error('kode_sekolah')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -55,7 +55,7 @@
                             <select
                                 name="school_type_id"
                                 id="school_type_id"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                                 required
                             >
                                 <option value="">
@@ -89,7 +89,7 @@
                                 type="text"
                                 name="nama"
                                 value="{{ old('nama', $school->nama) }}"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3">
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control">
 
                             @error('nama')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -106,7 +106,7 @@
                             <textarea
                                 name="alamat_lengkap"
                                 rows="4"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                             >{{ old('alamat_lengkap', $school->alamat_lengkap) }}</textarea>
 
                             @error('alamat_lengkap')
@@ -126,7 +126,7 @@
                             <select
                                 name="province_id"
                                 id="province_id"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                             >
                                 <option value="">
                                     Pilih Provinsi
@@ -158,7 +158,7 @@
                             <select
                                 name="city_id"
                                 id="city_id"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                                 {{ $school->province_id ? '' : 'disabled' }}
                             >
                                 <option value="">
@@ -191,7 +191,7 @@
                             <select
                                 name="district_id"
                                 id="district_id"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                                 {{ $school->city_id ? '' : 'disabled' }}
                             >
                                 <option value="">
@@ -223,7 +223,7 @@
                             <select
                                 name="village_id"
                                 id="village_id"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                                 {{ $school->district_id ? '' : 'disabled' }}
                             >
                                 <option value="">
@@ -255,7 +255,7 @@
                                 type="text"
                                 name="kode_pos"
                                 value="{{ old('kode_pos', $school->kode_pos) }}"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                             >
                             @error('kode_pos')
                                 <p class="mt-1 text-sm text-red-500">
@@ -275,7 +275,7 @@
                                 type="text"
                                 name="latitude"
                                 value="{{ old('latitude', $school->latitude) }}"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                             >
 
                         </div>
@@ -291,7 +291,7 @@
                                 type="text"
                                 name="longitude"
                                 value="{{ old('longitude', $school->longitude) }}"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                             >
 
                         </div>
@@ -314,7 +314,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700">
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary">
 
                     Simpan
 

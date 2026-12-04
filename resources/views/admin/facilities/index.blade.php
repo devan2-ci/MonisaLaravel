@@ -9,7 +9,7 @@
         </h1>
         <div class="flex flex-wrap gap-2 items-end">
             <div class="flex gap-2">
-                <a href="" class="py-1.5 px-4 rounded-md text-center bg-green-600 text-white hover:bg-green-700">
+                <a href="" class="py-1.5 px-4 rounded-md text-center bg-green-600 text-white hover:bg-green-700 btn btn-primary">
                     Add Menu
                 </a>
             </div>

@@ -43,13 +43,31 @@ class TeacherController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $school = $this->getSchool();
 
-        $teachers = Teacher::with(['user','schoolMapels.masterMapel',])->where('school_id', $school->id)->latest()->paginate(10);
+        $search = trim((string) $request->input('search', ''));
 
-        return view('admin.teachers.index',compact('school','teachers'));
+        $query = Teacher::with(['user', 'schoolMapels.masterMapel'])
+            ->where('school_id', $school->id);
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $term = "%{$search}%";
+
+                $query->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('nip', 'like', $term)
+                    ->orWhere('nuptk', 'like', $term)
+                    ->orWhereHas('user', fn ($user) => $user->where('email', 'like', $term))
+                    ->orWhereHas('schoolMapels.masterMapel', fn ($mapel) => $mapel->where('name', 'like', $term));
+            });
+        }
+
+        $teachers = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.teachers.index', compact('school', 'teachers', 'search'));
     }
 
     // Create - Step 1

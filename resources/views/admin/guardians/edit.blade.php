@@ -21,7 +21,7 @@
     {{-- Validation Error --}}
     @if($errors->any())
 
-        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 alert alert-danger">
 
             <div class="font-semibold text-red-700">
                 Terjadi kesalahan:
@@ -52,7 +52,7 @@
         @method('PUT')
 
 
-        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
             {{-- Form Header --}}
             <div class="border-b border-gray-100 px-8 py-5">
@@ -86,7 +86,7 @@
                         id="student_id"
                         name="student_id"
                         required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -146,7 +146,7 @@
                         value="{{ old('name', $guardian->name) }}"
                         placeholder="Contoh: Budi Santoso"
                         required
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
 
@@ -179,7 +179,7 @@
                         id="relationship"
                         name="relationship"
                         required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -243,7 +243,7 @@
                         name="phone"
                         value="{{ old('phone', $guardian->phone) }}"
                         placeholder="Contoh: 081234567890"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
 
@@ -277,7 +277,7 @@
                         name="email"
                         value="{{ old('email', $guardian->email) }}"
                         placeholder="Contoh: wali@email.com"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
 
@@ -310,7 +310,7 @@
                         name="address"
                         rows="4"
                         placeholder="Masukkan alamat wali"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >{{ old('address', $guardian->address) }}</textarea>
 
 
@@ -341,7 +341,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Simpan Perubahan
                 </button>

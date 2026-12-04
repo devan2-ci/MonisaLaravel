@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="w-full px-6 py-8 lg:px-10">
+<div class="teacher-create mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
 
     {{-- ========================================================= --}}
     {{-- ERROR VALIDATION --}}
@@ -10,7 +10,7 @@
 
     @if ($errors->any())
 
-        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5 alert alert-danger">
 
             <div class="flex items-start gap-3">
 
@@ -51,7 +51,7 @@
 
     @if (session('success'))
 
-        <div class="mb-7 rounded-2xl border border-green-200 bg-green-50 p-5">
+        <div class="mb-7 rounded-2xl border border-green-200 bg-green-50 p-5 alert alert-success">
 
             <p class="text-sm font-medium text-green-700">
                 {{ session('success') }}
@@ -68,7 +68,7 @@
 
     @if (session('error'))
 
-        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5 alert alert-danger">
 
             <p class="text-sm font-medium text-red-700">
                 {{ session('error') }}
@@ -83,28 +83,13 @@
     {{-- LANGKAH 1 --}}
     {{-- ========================================================= --}}
 
-    <div class="mb-7 rounded-2xl border border-gray-200 bg-white p-7">
-
-        <div class="flex items-center gap-3">
-
-            <div class="h-7 w-7 rounded-full border-[6px] border-gray-300 border-r-gray-900">
-            </div>
-
-            <h1 class="text-2xl font-semibold text-gray-900">
-                Langkah 1
-            </h1>
-
-        </div>
-
-
-        <div class="mt-5 border-t border-gray-300 pt-5">
-
-            <p class="text-base text-gray-800">
-                Tambahkan data guru ke dalam sistem.
-            </p>
-
-        </div>
-
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">
+            Tambah Guru
+        </h1>
+        <p class="mt-1 text-gray-500">
+            Tambahkan data guru ke dalam sistem.
+        </p>
     </div>
 
 
@@ -115,6 +100,7 @@
     <form
         action="{{ route('teachers.create.step1.store') }}"
         method="POST"
+        class="space-y-6"
     >
 
         @csrf
@@ -124,23 +110,18 @@
         {{-- DATA GURU --}}
         {{-- ===================================================== --}}
 
-        <div class="mb-7 rounded-2xl border border-gray-200 bg-white p-7">
-
-            <div class="mb-7 flex items-center gap-3 border-b border-gray-300 pb-5">
-
-                <span class="text-xl text-gray-900">
-                    ♙
-                </span>
-
-                <h2 class="text-lg font-semibold text-gray-900">
-                    Data Guru
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
+            <div class="border-b border-gray-100 px-8 py-5">
+                <h2 class="text-lg font-semibold text-gray-800">
+                    Informasi Guru
                     <span class="text-red-500">*</span>
                 </h2>
-
+                <p class="mt-1 text-sm text-gray-500">
+                    Informasi dasar mengenai guru.
+                </p>
             </div>
 
-
-            <div class="grid grid-cols-1 gap-x-9 gap-y-6 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 p-8 md:grid-cols-2">
 
 
                 {{-- ================================================= --}}
@@ -159,7 +140,7 @@
                         value="{{ old('name') }}"
                         placeholder="Masukkan nama guru"
                         required
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('name')
@@ -189,7 +170,7 @@
                         value="{{ old('nip') }}"
                         placeholder="Masukkan NIP"
                         required
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('nip')
@@ -219,7 +200,7 @@
                         value="{{ old('nuptk') }}"
                         placeholder="Masukkan NUPTK"
                         required
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('nuptk')
@@ -246,7 +227,7 @@
                     <select
                         name="gender"
                         required
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                     >
 
                         <option value="">
@@ -294,7 +275,7 @@
                         type="date"
                         name="tanggal_lahir"
                         value="{{ old('tanggal_lahir') }}"
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('tanggal_lahir')
@@ -312,7 +293,7 @@
                 {{-- ALAMAT --}}
                 {{-- ================================================= --}}
 
-                <div>
+                <div class="md:col-span-2">
 
                     <label class="mb-2 block text-base font-semibold text-gray-900">
                         Alamat
@@ -323,7 +304,7 @@
                         name="alamat"
                         value="{{ old('alamat') }}"
                         placeholder="Masukkan alamat"
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('alamat')
@@ -352,7 +333,7 @@
                         name="email"
                         value="{{ old('email') }}"
                         placeholder="Masukkan email"
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('email')
@@ -381,7 +362,7 @@
                         name="no_hp"
                         value="{{ old('no_hp') }}"
                         placeholder="Masukkan nomor handphone"
-                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-control"
                     >
 
                     @error('no_hp')
@@ -403,32 +384,25 @@
         {{-- MATA PELAJARAN --}}
         {{-- ===================================================== --}}
 
-        <div class="mb-7 rounded-2xl border border-gray-200 bg-white p-7">
-
-            <div class="mb-7 flex items-center gap-3 border-b border-gray-300 pb-5">
-
-                <span class="text-xl">
-                    ▣
-                </span>
-
-                <h2 class="text-lg font-semibold text-gray-900">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
+            <div class="border-b border-gray-100 px-8 py-5">
+                <h2 class="text-lg font-semibold text-gray-800">
                     Mata Pelajaran
                 </h2>
-
+                <p class="mt-1 text-sm text-gray-500">
+                    Pilih mata pelajaran yang akan diajar.
+                </p>
             </div>
 
-
-            <div
-                id="mapel-list"
-                class="space-y-5"
-            >
+            <div class="p-8">
+                <div id="mapel-list" class="grid grid-cols-1 gap-4 md:grid-cols-2">
 
                 {{-- ================================================= --}}
                 {{-- MAPEL PERTAMA --}}
                 {{-- ================================================= --}}
 
                 <div
-                    class="mapel-row grid grid-cols-[minmax(0,1fr)_48px] items-end gap-3"
+                    class="mapel-row grid min-w-0 grid-cols-[minmax(0,1fr)_2.75rem] items-end gap-3 rounded-xl border border-gray-100 p-4"
                 >
 
                     <div>
@@ -449,7 +423,7 @@
                         <select
                             name="mapel_ids[]"
                             required
-                            class="mapel-select h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                            class="mapel-select h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                         >
 
                             <option value="">
@@ -481,14 +455,14 @@
 
                         @enderror
 
-                    </div>
+                        </div>
 
 
                     {{-- DELETE --}}
 
                     <button
                         type="button"
-                        class="delete-mapel flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
+                        class="delete-mapel btn btn-outline-danger flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
                         style="visibility: hidden;"
                         title="Hapus"
                     >
@@ -507,7 +481,7 @@
             <button
                 type="button"
                 id="add-mapel"
-                class="mt-5 inline-flex h-12 items-center gap-2 rounded-lg border border-gray-900 bg-white px-5 text-base font-medium text-gray-900 hover:bg-gray-50"
+                class="btn btn-outline-primary mt-5 inline-flex items-center gap-2"
             >
 
                 <span class="text-xl">
@@ -522,16 +496,17 @@
 
         </div>
 
+        </div>
 
         {{-- ===================================================== --}}
         {{-- SELANJUTNYA --}}
         {{-- ===================================================== --}}
 
-        <div class="flex justify-end">
+        <div class="flex justify-end border-t border-gray-100 pt-5">
 
             <button
                 type="submit"
-                class="text-base font-medium text-gray-900 hover:underline"
+                class="btn btn-primary"
             >
                 Selanjutnya
             </button>
@@ -782,7 +757,7 @@
 
 
             row.className =
-                'mapel-row grid grid-cols-[minmax(0,1fr)_48px] items-end gap-3';
+                'mapel-row grid min-w-0 grid-cols-[minmax(0,1fr)_2.75rem] items-end gap-3 rounded-xl border border-gray-100 p-4';
 
 
             row.innerHTML = `
@@ -805,7 +780,7 @@
                     <select
                         name="mapel_ids[]"
                         required
-                        class="mapel-select h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                        class="mapel-select h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-base text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                     >
 
                         ${getMapelOptions()}
@@ -817,7 +792,7 @@
 
                 <button
                     type="button"
-                    class="delete-mapel flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
+                    class="delete-mapel btn btn-outline-danger flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
                     title="Hapus"
                 >
                     🗑

@@ -13,7 +13,7 @@ class StudentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $admin = Auth::user()->admin;
 
@@ -23,9 +23,27 @@ class StudentController extends Controller
 
         $school = $admin->school;
 
-        $students = Student::where('school_id', $school->id)->latest()->get();
+        $search = trim((string) $request->input('search', ''));
 
-        return view('admin.students.index', compact('students', 'school'));
+        $query = Student::with('user')->where('school_id', $school->id);
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $term = "%{$search}%";
+
+                $query->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('nis', 'like', $term)
+                    ->orWhere('nisn', 'like', $term)
+                    ->orWhere('gender', 'like', $term)
+                    ->orWhere('no_hp', 'like', $term)
+                    ->orWhereHas('user', fn ($user) => $user->where('email', 'like', $term));
+            });
+        }
+
+        $students = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.students.index', compact('students', 'school', 'search'));
     }
 
     /**

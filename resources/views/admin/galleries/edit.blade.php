@@ -13,14 +13,14 @@
         </p>
     </div>
 
-    <div class="rounded-2xl bg-white shadow-sm border border-gray-100">
+    <div class="rounded-2xl bg-white shadow-sm border border-gray-100 card">
 
         <form action="{{ route('galleries.update', $gallery->id) }}" method="POST" enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 gap-6 p-8">
+            <div class="grid grid-cols-1 gap-6 p-8 md:grid-cols-2">
 
                 <div>
                     <label class="mb-2 block text-sm font-medium text-gray-700">
@@ -31,7 +31,7 @@
                         type="text"
                         name="name"
                         value="{{ old('name', $gallery->name) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500">
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control">
 
                     @error('name')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
@@ -39,7 +39,7 @@
                 </div>
 
                 {{-- Foto --}}
-                <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+                <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
                     <div class="border-b border-gray-100 px-8 py-5">
 
@@ -77,7 +77,7 @@
                             type="file"
                             name="photo"
                             accept="image/*"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                         <p class="text-xs text-gray-500 mt-2">
@@ -104,7 +104,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700">
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary">
                     Simpan
                 </button>
 

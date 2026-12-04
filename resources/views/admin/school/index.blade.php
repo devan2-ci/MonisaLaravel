@@ -19,7 +19,7 @@
 
             <a
                 href="{{ route('my-school.edit', $school->id) }}"
-                class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white shadow hover:bg-indigo-700">
+                class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white shadow hover:bg-indigo-700 btn btn-primary">
 
                 <i class="fa-solid fa-pen"></i>
 
@@ -30,7 +30,7 @@
         </div>
 
         {{-- Card --}}
-        <div class="rounded-2xl bg-white shadow border border-gray-100 overflow-hidden">
+        <div class="rounded-2xl bg-white shadow border border-gray-100 overflow-hidden card">
 
             {{-- Cover --}}
             <div class="h-40 bg-gradient-to-r from-indigo-600 to-blue-500"></div>

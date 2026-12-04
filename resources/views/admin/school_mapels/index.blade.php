@@ -19,7 +19,7 @@
 
                 <a
                     href="{{ route('school_mapel.edit') }}"
-                    class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                    class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
                 >
                     Edit Mata Pelajaran
                 </a>
@@ -28,7 +28,7 @@
 
                 <a
                     href="{{ route('school_mapel.create') }}"
-                    class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                    class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
                 >
                     Tambah Mata Pelajaran
                 </a>
@@ -47,11 +47,11 @@
 
         @if ($schoolMapels->count() > 0)
 
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
                 @foreach ($schoolMapels as $schoolMapel)
 
-                    <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                    <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm card">
 
                         <div class="mb-2">
                             <span class="text-sm font-semibold text-indigo-600">
@@ -67,9 +67,9 @@
 
                             <a
                                 href="{{ route('school_mapel.teachers', $schoolMapel->id) }}"
-                                class="inline-flex w-full justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                                class="inline-flex w-full justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
                             >
-                                Teacher
+                                Lihat Guru
                             </a>
 
                             <form
@@ -98,7 +98,7 @@
 
         @else
 
-            <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+            <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm card">
 
                 <h2 class="text-lg font-semibold text-gray-800">
                     Belum ada mata pelajaran
@@ -110,7 +110,7 @@
 
                 <a
                     href="{{ route('school_mapel.create') }}"
-                    class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                    class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Tambah Mapel
                 </a>

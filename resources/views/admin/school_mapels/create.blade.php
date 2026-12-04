@@ -23,7 +23,7 @@
     @csrf
 
 
-    <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+    <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
         <div class="border-b border-gray-100 px-8 py-5">
 
@@ -48,7 +48,7 @@
                     <input
                         type="checkbox"
                         id="select_all"
-                        class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 form-check-input"
                     >
 
                     <label
@@ -85,7 +85,7 @@
                                 name="master_mapel_ids[]"
                                 value="{{ $mapel->id }}"
                                 {{ $isChecked ? 'checked' : '' }}
-                                class="mapel-checkbox mt-1 h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                class="mapel-checkbox mt-1 h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 form-check-input"
                             >
 
 
@@ -143,7 +143,7 @@
 
             <button
                 type="submit"
-                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
             >
                 Simpan
             </button>

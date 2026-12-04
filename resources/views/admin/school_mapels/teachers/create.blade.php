@@ -38,7 +38,7 @@
         @csrf
 
 
-        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
             <div class="p-6">
 
@@ -54,7 +54,7 @@
                     name="teacher_id"
                     id="teacher_id"
                     required
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                 >
 
                     <option value="">

@@ -19,7 +19,7 @@
 
         <a
             href="{{ route('rombels.create') }}"
-            class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+            class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
         >
             + Tambah Rombel
         </a>
@@ -33,7 +33,7 @@
 
             @foreach($rombels as $rombel)
 
-                <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm card">
 
                     {{-- Nama kelas --}}
                     <div class="flex items-start justify-between">
@@ -46,7 +46,7 @@
 
                             <h2 class="mt-1 text-xl font-bold text-gray-800">
                                 {{ $rombel->jenjang }}
-                                {{ $rombel->schoolMajor->major->name }}
+                                {{ $rombel->schoolMajor->major->name ?? 'Jurusan tidak tersedia' }}
                                 {{ $rombel->name }}
                             </h2>
 
@@ -54,13 +54,13 @@
 
                         @if($rombel->is_active)
 
-                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 badge bg-green-lt">
                                 Aktif
                             </span>
 
                         @else
 
-                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600 badge bg-secondary-lt">
                                 Tidak Aktif
                             </span>
 
@@ -77,7 +77,7 @@
                         </p>
 
                         <p class="mt-1 font-medium text-gray-700">
-                            {{ $rombel->teacher->name }}
+                            {{ $rombel->teacher->name ?? 'Belum ditentukan' }}
                         </p>
 
                     </div>
@@ -102,14 +102,14 @@
 
                         <a
                             href="{{ route('rombels.students.index', $rombel) }}"
-                            class="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700"
+                            class="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700 btn btn-primary"
                         >
                             Show
                         </a>
 
                         <a
                             href="{{ route('rombels.edit', $rombel) }}"
-                            class="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700"
+                            class="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700 btn btn-primary"
                         >
                             Edit
                         </a>
@@ -145,7 +145,7 @@
 
     @else
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+        <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm card">
 
             <h2 class="text-lg font-semibold text-gray-800">
                 Belum ada rombel
@@ -157,7 +157,7 @@
 
             <a
                 href="{{ route('rombels.create') }}"
-                class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
             >
                 Tambah Rombel
             </a>

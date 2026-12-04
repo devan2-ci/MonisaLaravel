@@ -1,207 +1,100 @@
 @extends('layout.app')
 
+@section('title', 'Attendance - ' . config('app.name'))
+
 @section('content')
-
-<div class="p-6">
-
-    {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
-
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">
-                Data Presensi
-            </h1>
-
-            <p class="text-gray-500 mt-1">
-                Kelola seluruh data kehadiran siswa.
-            </p>
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div>
+                <h2 class="page-title">Data Presensi</h2>
+                <div class="text-secondary">Kelola seluruh data kehadiran siswa.</div>
+            </div>
+            <div class="col-auto ms-auto d-print-none">
+                <a href="{{ route('attendances.create') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah Presensi
+                </a>
+            </div>
         </div>
-
-        <a href="{{ route('attendances.create') }}"
-           class="px-5 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700">
-            + Tambah Presensi
-        </a>
-
     </div>
 
-
-    {{-- Alert --}}
     @if(session('success'))
-        <div class="mb-6 rounded-xl bg-green-100 px-5 py-4 text-green-700">
-            {{ session('success') }}
-        </div>
+        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
 
-
-    {{-- Table --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-
-        <div class="overflow-x-auto">
-
-            <table class="w-full text-sm">
-
-                <thead class="bg-gray-50 border-b">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Riwayat Presensi</h3>
+            <div class="card-actions text-secondary">
+                Total: <span class="fw-semibold text-body">{{ $attendances->total() }}</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
                     <tr>
-
-                        <th class="px-6 py-4 text-left">
-                            #
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Siswa
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Rombel
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Tanggal
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Jam
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Status
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Lampiran
-                        </th>
-
-                        <th class="px-6 py-4 text-left">
-                            Aksi
-                        </th>
-
+                        <th>#</th>
+                        <th>Siswa</th>
+                        <th>Rombel</th>
+                        <th>Tanggal</th>
+                        <th>Jam</th>
+                        <th>Status</th>
+                        <th>Lampiran</th>
+                        <th class="w-1">Aksi</th>
                     </tr>
                 </thead>
-
-                <tbody class="divide-y">
-
+                <tbody>
                     @forelse($attendances as $attendance)
-
-                        <tr class="hover:bg-gray-50">
-
-                            <td class="px-6 py-4">
-                                {{ $loop->iteration }}
+                        <tr>
+                            <td class="text-secondary">{{ $attendances->firstItem() + $loop->index }}</td>
+                            <td class="fw-semibold">{{ $attendance->student->name ?? '-' }}</td>
+                            <td>{{ $attendance->rombel->name ?? '-' }}</td>
+                            <td>{{ \Carbon\Carbon::parse($attendance->tanggal)->format('d/m/Y') }}</td>
+                            <td>{{ $attendance->jam }}</td>
+                            <td>
+                                @php
+                                    $statusBadge = match ($attendance->status) {
+                                        'hadir' => 'bg-green-lt',
+                                        'izin' => 'bg-yellow-lt',
+                                        'sakit' => 'bg-blue-lt',
+                                        default => 'bg-red-lt',
+                                    };
+                                @endphp
+                                <span class="badge {{ $statusBadge }}">{{ ucfirst($attendance->status) }}</span>
                             </td>
-
-                            <td class="px-6 py-4 font-medium text-gray-800">
-                                {{ $attendance->student->name ?? '-' }}
-                            </td>
-
-                            <td class="px-6 py-4">
-                                {{ $attendance->rombel->name ?? '-' }}
-                            </td>
-
-                            <td class="px-6 py-4">
-                                {{ \Carbon\Carbon::parse($attendance->tanggal)->format('d/m/Y') }}
-                            </td>
-
-                            <td class="px-6 py-4">
-                                {{ $attendance->jam }}
-                            </td>
-
-                            <td class="px-6 py-4">
-
-                                @if($attendance->status === 'hadir')
-
-                                    <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">
-                                        Hadir
-                                    </span>
-
-                                @elseif($attendance->status === 'izin')
-
-                                    <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">
-                                        Izin
-                                    </span>
-
-                                @elseif($attendance->status === 'sakit')
-
-                                    <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
-                                        Sakit
-                                    </span>
-
-                                @else
-
-                                    <span class="px-3 py-1 rounded-full text-xs bg-red-100 text-red-700">
-                                        Alpha
-                                    </span>
-
-                                @endif
-
-                            </td>
-
-                            <td class="px-6 py-4">
-
+                            <td>
                                 @if($attendance->lampiran)
-
-                                    <a href="{{ asset('storage/' . $attendance->lampiran) }}"
-                                       target="_blank"
-                                       class="text-blue-600 hover:underline">
+                                    <a href="{{ asset('storage/' . $attendance->lampiran) }}" target="_blank" rel="noopener">
                                         Lihat
                                     </a>
-
                                 @else
-
-                                    <span class="text-gray-400">
-                                        Tidak ada
-                                    </span>
-
+                                    <span class="text-secondary">Tidak ada</span>
                                 @endif
-
                             </td>
-
-                            <td class="px-6 py-4">
-
-                                <div class="flex gap-2">
-
-                                    <a href="{{ route('attendances.edit', $attendance) }}"
-                                       class="px-3 py-2 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200">
-                                        Edit
-                                    </a>
-
-                                    <form action="{{ route('attendances.destroy', $attendance) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus data presensi ini?')">
-
+                            <td>
+                                <div class="btn-list flex-nowrap">
+                                    <a href="{{ route('attendances.edit', $attendance) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form
+                                        action="{{ route('attendances.destroy', $attendance) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus data presensi ini?')"
+                                    >
                                         @csrf
                                         @method('DELETE')
-
-                                        <button type="submit"
-                                                class="px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
-                                            Hapus
-                                        </button>
-
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
                                     </form>
-
                                 </div>
-
                             </td>
-
                         </tr>
-
                     @empty
-
                         <tr>
-                            <td colspan="8"
-                                class="px-6 py-10 text-center text-gray-400">
-                                Belum ada data presensi.
-                            </td>
+                            <td colspan="8" class="py-5 text-center text-secondary">Belum ada data presensi.</td>
                         </tr>
-
                     @endforelse
-
                 </tbody>
-
             </table>
-
         </div>
-
+        <div class="card-footer d-flex justify-content-center">
+            {{ $attendances->links() }}
+        </div>
     </div>
-
-</div>
-
 @endsection

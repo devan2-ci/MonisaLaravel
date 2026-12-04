@@ -25,7 +25,7 @@
         @csrf
         @method('PUT')
 
-        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
             <div class="border-b border-gray-100 px-8 py-5">
 
@@ -48,7 +48,7 @@
 
                     <select
                         name="jenjang"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                     >
 
                         @foreach ($schoolLevels as $level)
@@ -80,7 +80,7 @@
 
                     <select
                         name="school_major_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                     >
 
                         @foreach($schoolMajors as $schoolMajor)
@@ -116,7 +116,7 @@
                         type="text"
                         name="name"
                         value="{{ old('name', $rombel->name) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                     >
 
                     @error('name')
@@ -143,7 +143,7 @@
                         value="{{ old('tahun_ajaran', $rombel->tahun_ajaran ?? '') }}"
                         placeholder="Contoh: 2025/2026"
                         maxlength="9"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                         required
                     >
 
@@ -164,7 +164,7 @@
 
                     <select
                         name="teacher_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                     >
 
                         @foreach($teachers as $teacher)
@@ -198,7 +198,7 @@
 
                     <select
                         name="is_active"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                     >
 
                         <option
@@ -234,7 +234,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Simpan Perubahan
                 </button>

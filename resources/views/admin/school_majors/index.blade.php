@@ -18,7 +18,7 @@
 
         <a
             href="{{ route('school_majors.edit') }}"
-            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
         >
             Edit Jurusan
         </a>
@@ -27,7 +27,7 @@
 
         <a
             href="{{ route('school_majors.create') }}"
-            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
         >
             Tambah Jurusan
         </a>
@@ -39,7 +39,7 @@
 
 @if (session('success'))
 
-    <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700">
+    <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700 alert alert-success">
         {{ session('success') }}
     </div>
 
@@ -52,7 +52,7 @@
 
         @foreach ($schoolMajors as $schoolMajor)
 
-            <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm card">
 
                 <div class="mb-2">
                     <span class="text-sm font-semibold text-indigo-600">
@@ -107,7 +107,7 @@
 
 @else
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+    <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm card">
 
         <h2 class="text-lg font-semibold text-gray-800">
             Belum ada jurusan
@@ -119,7 +119,7 @@
 
         <a
             href="{{ route('school_majors.create') }}"
-            class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+            class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
         >
             Tambah Jurusan
         </a>

@@ -2,7 +2,7 @@
 
 @section('content')
 
-    <div class="mb-6">
+    <div class="mx-auto mb-6 max-w-6xl">
         <h1 class="text-2xl font-bold text-gray-800">
             Edit Profil Sekolah
         </h1>
@@ -24,7 +24,7 @@
         <div class="space-y-6">
 
             {{-- Informasi Utama --}}
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
                 <div class="border-b border-gray-100 px-8 py-5">
                     <h2 class="text-lg font-semibold text-gray-800">
@@ -48,7 +48,7 @@
                             type="text"
                             name="kode_sekolah"
                             value="{{ old('kode_sekolah', $school->kode_sekolah) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                         >
 
                         @error('kode_sekolah')
@@ -68,7 +68,7 @@
                             type="text"
                             name="nama"
                             value="{{ old('nama', $school->nama) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                         >
 
                         @error('nama')
@@ -88,7 +88,7 @@
                             type="text"
                             name="no_telepon"
                             value="{{ old('no_telepon', $school->no_telepon) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                         @error('no_telepon')
@@ -108,7 +108,7 @@
                             type="email"
                             name="email"
                             value="{{ old('email', $school->email) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                         @error('email')
@@ -129,7 +129,7 @@
                             name="link_website"
                             value="{{ old('link_website', $school->link_website) }}"
                             placeholder="https://contoh.sch.id"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                         @error('link_website')
@@ -144,7 +144,7 @@
 
 
             {{-- Alamat --}}
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
                 <div class="border-b border-gray-100 px-8 py-5">
                     <h2 class="text-lg font-semibold text-gray-800">
@@ -164,7 +164,7 @@
                         <textarea
                             name="alamat_lengkap"
                             rows="4"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >{{ old('alamat_lengkap', $school->alamat_lengkap) }}</textarea>
 
                         @error('alamat_lengkap')
@@ -185,7 +185,7 @@
                         <select
                             name="province_id"
                             id="province_id"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                         >
                             <option value="">
                                 Pilih Provinsi
@@ -218,7 +218,7 @@
                         <select
                             name="city_id"
                             id="city_id"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                             {{ $school->province_id ? '' : 'disabled' }}
                         >
                             <option value="">
@@ -252,7 +252,7 @@
                         <select
                             name="district_id"
                             id="district_id"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                             {{ $school->city_id ? '' : 'disabled' }}
                         >
                             <option value="">
@@ -285,7 +285,7 @@
                         <select
                             name="village_id"
                             id="village_id"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-select"
                             {{ $school->district_id ? '' : 'disabled' }}
                         >
                             <option value="">
@@ -318,7 +318,7 @@
                             type="text"
                             name="kode_pos"
                             value="{{ old('kode_pos', $school->kode_pos) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
                         @error('kode_pos')
                             <p class="mt-1 text-sm text-red-500">
@@ -332,7 +332,7 @@
 
 
             {{-- Lokasi --}}
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
                 <div class="border-b border-gray-100 px-8 py-5">
 
@@ -359,7 +359,7 @@
                             type="text"
                             name="latitude"
                             value="{{ old('latitude', $school->latitude) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                     </div>
@@ -376,7 +376,7 @@
                             type="text"
                             name="longitude"
                             value="{{ old('longitude', $school->longitude) }}"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                         >
 
                     </div>
@@ -386,7 +386,7 @@
 
 
             {{-- Foto --}}
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+            <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
                 <div class="border-b border-gray-100 px-8 py-5">
 
@@ -424,7 +424,7 @@
                         type="file"
                         name="photo"
                         accept="image/*"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 form-control"
                     >
 
                     <p class="text-xs text-gray-500 mt-2">
@@ -453,7 +453,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Simpan Perubahan
                 </button>

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\MenuRole;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Menu;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class MenuRoleSeeder extends Seeder
@@ -13,63 +13,51 @@ class MenuRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        MenuRole::insert([
-            [
-                'menu_id'=>1,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>2,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>3,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>4,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>5,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>5,
-                'role_id'=>2,
-            ],
-            [
-                'menu_id'=>6,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>7,
-                'role_id'=>2,
-            ],
-            [
-                'menu_id'=>8,
-                'role_id'=>2,
-            ],
-            [
-                'menu_id'=>9,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>9,
-                'role_id'=>2,
-            ],
-            [
-                'menu_id'=>10,
-                'role_id'=>1,
-            ],
-            [
-                'menu_id'=>11,
-                'role_id'=>2,
-            ],
-            [
-                'menu_id'=>12,
-                'role_id'=>2,
-            ],
-        ]);
+        $superadmin = Role::where('name', 'superadmin')->firstOrFail();
+        $admin = Role::where('name', 'admin')->firstOrFail();
+
+        $roleAssignments = [
+            'menus.index' => [$superadmin],
+            'roles.index' => [$superadmin],
+            'schools.index' => [$superadmin],
+            'admins.index' => [$superadmin],
+            'mapels.index' => [$superadmin],
+            'majors.index' => [$superadmin],
+            'my-school.index' => [$admin],
+            'facilities.index' => [$admin],
+            'galleries.index' => [$admin],
+            'students.index' => [$admin],
+            'teachers.index' => [$admin],
+            'school_mapel.index' => [$admin],
+            'school_majors.index' => [$admin],
+            'rombels.index' => [$admin],
+            'attendances.index' => [$admin],
+            'lesson-periods.index' => [$admin],
+            'teacher-schedules.index' => [$admin],
+            'guardians.index' => [$admin],
+        ];
+
+        foreach ($roleAssignments as $route => $roles) {
+            Menu::where('route', $route)->firstOrFail()->roles()->sync(
+                collect($roles)->pluck('id')->all()
+            );
+        }
+
+        Menu::where('route', 'fasilities.index')->delete();
+
+        $groupAssignments = [
+            'Settings' => [$superadmin],
+            'User Management' => [$superadmin],
+            'School Management' => [$admin],
+        ];
+
+        foreach ($groupAssignments as $name => $roles) {
+            Menu::whereNull('route')
+                ->whereNull('parent_id')
+                ->where('name', $name)
+                ->firstOrFail()
+                ->roles()
+                ->sync(collect($roles)->pluck('id')->all());
+        }
     }
 }

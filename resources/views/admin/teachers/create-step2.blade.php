@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+<div class="teacher-create min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
 
     <div class="mx-auto max-w-6xl">
 
@@ -81,12 +81,12 @@
             HEADER LANGKAH 2
         ========================================================== --}}
 
-        <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm card">
 
             <div class="flex items-start gap-4">
 
                 {{-- Icon step --}}
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-4 border-slate-300 bg-white">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-4 border-slate-300 bg-white card">
                     <div class="h-3 w-3 rounded-full bg-slate-700"></div>
                 </div>
 
@@ -115,7 +115,7 @@
 
         @if ($errors->any())
 
-            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 alert alert-danger">
 
                 <div class="mb-2 font-semibold text-red-700">
                     Terdapat kesalahan:
@@ -151,7 +151,7 @@
                 DATA GURU
             ====================================================== --}}
 
-            <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm card">
 
                 {{-- Header --}}
                 <button
@@ -344,7 +344,7 @@
                 MATA PELAJARAN
             ====================================================== --}}
 
-            <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm card">
 
                 <div class="flex items-center gap-3 px-6 py-5">
 
@@ -426,7 +426,7 @@
 
 
                 <div
-                    class="mapel-section mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    class="mapel-section mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm card"
                     data-mapel-id="{{ $mapelId }}"
                 >
 
@@ -465,7 +465,7 @@
 
                             <input
                                 type="text"
-                                class="class-search w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                class="class-search w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-control"
                                 placeholder="Cari"
                                 data-mapel="{{ $mapelId }}"
                                 oninput="searchClass(this)"
@@ -553,7 +553,7 @@
 
                                             <select
                                                 name="assignments[{{ $mapelIndex }}][jenjang][]"
-                                                class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                                class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                                 onchange="changeJenjang(this)"
                                             >
 
@@ -594,7 +594,7 @@
 
                                             <select
                                                 name="assignments[{{ $mapelIndex }}][major_id][]"
-                                                class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                                class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                                 onchange="changeJurusan(this)"
                                             >
 
@@ -627,7 +627,7 @@
 
                                             <select
                                                 name="assignments[{{ $mapelIndex }}][rombel_ids][]"
-                                                class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                                class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                                 onchange="changeRombel(this)"
                                             >
 
@@ -657,7 +657,7 @@
                                             <button
                                                 type="button"
                                                 onclick="removeClassRow(this)"
-                                                class="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                                                class="btn btn-outline-danger inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                                                 title="Hapus kelas"
                                             >
 
@@ -708,7 +708,7 @@
 
                                         <select
                                             name="assignments[{{ $mapelIndex }}][jenjang][]"
-                                            class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                            class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                             onchange="changeJenjang(this)"
                                         >
 
@@ -746,7 +746,7 @@
 
                                         <select
                                             name="assignments[{{ $mapelIndex }}][major_id][]"
-                                            class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                            class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                             onchange="changeJurusan(this)"
                                         >
 
@@ -768,7 +768,7 @@
 
                                         <select
                                             name="assignments[{{ $mapelIndex }}][rombel_ids][]"
-                                            class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                                            class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                                             onchange="changeRombel(this)"
                                         >
 
@@ -787,7 +787,7 @@
                                         <button
                                             type="button"
                                             onclick="removeClassRow(this)"
-                                            class="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                                            class="btn btn-outline-danger inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                                             title="Hapus kelas"
                                         >
 
@@ -823,7 +823,7 @@
                         <button
                             type="button"
                             onclick="addClassRow({{ $mapelId }}, {{ $mapelIndex }})"
-                            class="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                            class="btn btn-outline-primary mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
                         >
 
                             <svg
@@ -850,7 +850,7 @@
 
             @empty
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm card">
 
                     <p class="text-sm text-slate-500">
                         Belum ada mata pelajaran yang dipilih.
@@ -893,7 +893,7 @@
 
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                    class="btn btn-primary inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
 
                     Selanjutnya
@@ -1242,7 +1242,7 @@
 
                 <select
                     name="assignments[${mapelIndex}][jenjang][]"
-                    class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                    class="jenjang-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                     onchange="changeJenjang(this)"
                 >
 
@@ -1278,7 +1278,7 @@
 
                 <select
                     name="assignments[${mapelIndex}][major_id][]"
-                    class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                    class="jurusan-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                     onchange="changeJurusan(this)"
                 >
 
@@ -1301,7 +1301,7 @@
 
                 <select
                     name="assignments[${mapelIndex}][rombel_ids][]"
-                    class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+                    class="rombel-select w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 form-select"
                     onchange="changeRombel(this)"
                 >
 
@@ -1321,7 +1321,7 @@
                 <button
                     type="button"
                     onclick="removeClassRow(this)"
-                    class="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                    class="btn btn-outline-danger inline-flex h-12 w-12 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                     title="Hapus kelas"
                 >
 

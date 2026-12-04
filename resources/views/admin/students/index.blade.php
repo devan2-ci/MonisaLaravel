@@ -1,207 +1,96 @@
 @extends('layout.app')
 
+@section('title', 'Students - ' . config('app.name'))
+
 @section('content')
-    <div class="space-y-6, p-6">
-        {{-- Header --}}
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between p-6">
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">
-                    Student Management
-                </h1>
-                <p class="text-sm text-gray-500">
-                    Kelola seluruh siswa di sekolah
-                </p>
+                <h2 class="page-title">Student Management</h2>
+                <div class="text-secondary">Kelola seluruh siswa di sekolah</div>
             </div>
-
-            <a href="{{ route('students.create') }}"
-                class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700">
-                <span>+</span>
-                Tambah Siswa
-            </a>
-
+            <div class="col-auto ms-auto d-print-none">
+                <a href="{{ route('students.create') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah Siswa
+                </a>
+            </div>
         </div>
+    </div>
 
-        {{-- Card --}}
-        <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible" role="alert">
+            <div>{{ session('success') }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-            {{-- Search --}}
-            <div class="border-b border-gray-100 p-5">
-
-                <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-                    <div class="relative w-full md:w-80">
-                        <input
-                            type="text"
-                            placeholder="Cari siswa..."
-                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none">
-                    </div>
-
-                    <div class="text-sm text-gray-500">
-                        Total Siswa:
-                        <span class="font-semibold text-gray-700">
-                            {{ $students->count() }}
-                        </span>
-                    </div>
-
+    <div class="card">
+        <div class="border-b border-gray-100 p-5">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <form action="{{ route('students.index') }}" method="GET" class="gallery-search-form relative w-full md:w-80" role="search">
+                    <label for="student-search" class="visually-hidden">Cari siswa</label>
+                    <input
+                        id="student-search"
+                        type="text"
+                        name="search"
+                        value="{{ $search }}"
+                        placeholder="Cari siswa..."
+                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none form-control"
+                    >
+                </form>
+                <div class="text-sm text-gray-500">
+                    Total Siswa:
+                    <span class="font-semibold text-gray-700">{{ $students->total() }}</span>
                 </div>
-
             </div>
-
-            {{-- Table --}}
-            <div class="overflow-x-auto">
-
-                <table class="min-w-full">
-
-                    <thead>
-                        <tr class="bg-gray-50">
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                #
-                            </th>
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                Nama
-                            </th>
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                Email
-                            </th>
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                NIS
-                            </th>
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                NISN
-                            </th>
-
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                Gender
-                            </th>
-
-                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                Aksi
-                            </th>
-
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse ($students as $index => $student)
-
-                            <tr class="border-t border-gray-100 hover:bg-indigo-50/40 transition duration-200">
-
-                                <td class="px-6 py-5 text-sm text-gray-600">
-                                    {{ $index + 1 }}
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <div>
-                                        <div class="font-semibold text-gray-800">
-                                            {{ ucfirst($student->name) }}
-                                        </div>
-                                    </div>
-
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <span
-                                        class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                                        {{ $student->user->email }}
-                                    </span>
-
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <div>
-                                        <div class="font-semibold text-gray-800">
-                                            {{ ucfirst($student->nis) }}
-                                        </div>
-                                    </div>
-
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <div>
-                                        <div class="font-semibold text-gray-800">
-                                            {{ ucfirst($student->nisn) }}
-                                        </div>
-                                    </div>
-
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <div>
-                                        <div class="font-semibold text-gray-800">
-                                            {{ ucfirst($student->gender) }}
-                                        </div>
-                                    </div>
-
-                                </td>
-
-                                <td class="px-6 py-5">
-
-                                    <div class="flex justify-center gap-2">
-
-                                        <a href="{{ route('students.edit', $student->id) }}"
-                                            class="rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-100">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('students.destroy', $student->id) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button
-                                                onclick="return confirm('Yakin ingin menghapus siswa ini?')"
-                                                class="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100">
-                                                Hapus
-                                            </button>
-                                        </form>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-
-                                <td colspan="4" class="py-16 text-center">
-
-                                    <div class="space-y-2">
-
-                                        <div class="text-lg font-medium text-gray-500">
-                                            Tidak ada data
-                                        </div>
-
-                                        <div class="text-sm text-gray-400">
-                                            Belum ada siswa yang dibuat.
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
         </div>
-
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>NIS</th>
+                        <th>NISN</th>
+                        <th>Gender</th>
+                        <th class="w-1">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($students as $index => $student)
+                        <tr>
+                            <td class="text-secondary">{{ $students->firstItem() + $index }}</td>
+                            <td class="fw-semibold">{{ ucfirst($student->name) }}</td>
+                            <td>{{ $student->user->email ?? $student->email }}</td>
+                            <td>{{ $student->nis }}</td>
+                            <td>{{ $student->nisn }}</td>
+                            <td>
+                                <span class="badge bg-blue-lt">{{ ucfirst($student->gender) }}</span>
+                            </td>
+                            <td>
+                                <div class="btn-list flex-nowrap">
+                                    <a href="{{ route('students.edit', $student->id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form action="{{ route('students.destroy', $student->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" onclick="return confirm('Yakin ingin menghapus siswa ini?')" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-5 text-center text-secondary">
+                                Belum ada siswa yang dibuat.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-center">
+            {{ $students->links() }}
+        </div>
     </div>
 @endsection
