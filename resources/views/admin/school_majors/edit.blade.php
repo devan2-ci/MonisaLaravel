@@ -20,7 +20,7 @@
     @csrf
     @method('PUT')
 
-    <div class="rounded-2xl bg-white border border-gray-100 shadow-sm">
+    <div class="rounded-2xl bg-white border border-gray-100 shadow-sm card">
 
         {{-- Header --}}
         <div class="border-b border-gray-100 px-8 py-5">
@@ -62,7 +62,7 @@
                                 name="major_ids[]"
                                 value="{{ $major->id }}"
                                 {{ $isChecked ? 'checked' : '' }}
-                                class="mt-1 h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                class="mt-1 h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 form-check-input"
                             >
 
                             <div>
@@ -92,7 +92,7 @@
                                 name="max_rombels[{{ $major->id }}]"
                                 min="1"
                                 value="{{ old('max_rombels.' . $major->id, $schoolMajor?->max_rombels ?? 1 )}}"
-                                class="w-full rounded-xl border-gray-300 px-4 py-2.5 focus:border-indigo-500 focus:ring-indigo-500"
+                                class="w-full rounded-xl border-gray-300 px-4 py-2.5 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                             >
                         </div>
 
@@ -146,7 +146,7 @@
 
             <button
                 type="submit"
-                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white shadow-sm transition hover:bg-indigo-700"
+                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
             >
                 Simpan Perubahan
             </button>

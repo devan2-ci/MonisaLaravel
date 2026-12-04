@@ -2,11 +2,11 @@
 
 @section('content')
 
-<div class="w-full px-6 py-8 lg:px-10">
+<div class="teacher-create w-full px-6 py-8 lg:px-10">
 
     {{-- ERROR --}}
     @if ($errors->any())
-        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5 alert alert-danger">
             <div class="flex items-start gap-3">
                 <div class="text-xl text-red-600">
                     ⚠
@@ -32,7 +32,7 @@
 
     {{-- SESSION ERROR --}}
     @if (session('error'))
-        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div class="mb-7 rounded-2xl border border-red-200 bg-red-50 p-5 alert alert-danger">
             <p class="text-sm font-medium text-red-700">
                 {{ session('error') }}
             </p>
@@ -41,7 +41,7 @@
 
 
     {{-- STEP 3 --}}
-    <div class="mb-7 rounded-2xl border border-gray-200 bg-white p-7">
+    <div class="mb-7 rounded-2xl border border-gray-200 bg-white p-7 card">
         <div class="flex items-center gap-3">
             <div
                 class="flex h-7 w-7 items-center justify-center rounded-full border-[6px] border-gray-300 border-r-gray-900"
@@ -67,7 +67,7 @@
         @csrf
 
         {{-- DATA GURU --}}
-        <div class="mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white">
+        <div class="mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white card">
             <button
                 type="button"
                 class="flex w-full items-center justify-between p-7 text-left"
@@ -244,7 +244,7 @@
         ====================================================== --}}
 
         <div
-            class="mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white"
+            class="mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white card"
         >
 
             <button
@@ -317,7 +317,7 @@
             @endphp
 
             <div
-                class="mapel-section relative mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white p-7"
+                class="mapel-section relative mb-7 overflow-visible rounded-2xl border border-gray-200 bg-white p-7 card"
                 data-mapel-id="{{ $mapelId }}"
             >
 
@@ -338,7 +338,7 @@
                     <div class="relative">
                         <button
                             type="button"
-                            class="add-class-btn inline-flex h-[52px] items-center gap-2 rounded-lg border border-gray-900 bg-white px-5 text-base font-medium text-gray-900 hover:bg-gray-50"
+                            class="add-class-btn btn btn-outline-primary inline-flex h-[52px] items-center gap-2 rounded-lg border border-gray-900 bg-white px-5 text-base font-medium text-gray-900 hover:bg-gray-50"
                             data-mapel-id="{{ $mapelId }}"
                         >
                             <span class="text-xl">
@@ -353,7 +353,7 @@
 
                         {{-- DROPDOWN KELAS --}}
                         <div
-                            class="class-picker absolute right-0 top-[60px] z-50 hidden w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-xl"
+                            class="class-picker absolute right-0 top-[60px] z-50 hidden w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-xl card"
                             data-mapel-id="{{ $mapelId }}"
                         >
 
@@ -454,7 +454,7 @@
 
             <button
                 type="submit"
-                class="inline-flex h-12 items-center rounded-lg bg-black px-7 text-base font-medium text-white hover:bg-gray-800"
+                class="btn btn-primary inline-flex h-12 items-center rounded-lg bg-black px-7 text-base font-medium text-white hover:bg-gray-800"
             >
                 Simpan
             </button>
@@ -854,7 +854,7 @@
                 <select
                     name="${baseName}[hari]"
                     required
-                    class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                    class="h-[54px] w-full rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                 >
 
                     ${getDayOptions()}
@@ -871,7 +871,7 @@
                 <select
                     name="${baseName}[lesson_period_start_id]"
                     required
-                    class="h-[54px] min-w-0 flex-1 rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                    class="h-[54px] min-w-0 flex-1 rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                 >
 
                     ${getPeriodOptions()}
@@ -887,7 +887,7 @@
                 <select
                     name="${baseName}[lesson_period_end_id]"
                     required
-                    class="h-[54px] min-w-0 flex-1 rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200"
+                    class="h-[54px] min-w-0 flex-1 rounded-lg border border-gray-900 bg-white px-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-gray-200 form-select"
                 >
 
                     ${getPeriodOptions()}
@@ -901,7 +901,7 @@
 
             <button
                 type="button"
-                class="delete-schedule flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
+                class="delete-schedule btn btn-outline-danger flex h-[54px] w-12 items-center justify-center rounded-lg border border-gray-900 bg-white text-lg hover:bg-gray-50"
                 title="Hapus jadwal"
             >
 

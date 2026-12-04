@@ -3,7 +3,6 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\LandingController;
 use App\Http\Controllers\FacilitiesController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\LessonPeriodController;
@@ -24,7 +23,7 @@ use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherScheduleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LandingController::class, 'index'])->name('landing.index');
+Route::redirect('/', '/login')->name('landing.index');
 Route::get('/login', [LoginController::class, 'index'])->name('auth.index');
 Route::post('login', [LoginController::class, 'store'])->name('auth.login');
 Route::post('logout', [LoginController::class, 'logout'])->name('auth.logout');

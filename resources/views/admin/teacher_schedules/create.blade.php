@@ -26,7 +26,7 @@
 
         @csrf
 
-        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
             {{-- Form Header --}}
             <div class="border-b border-gray-100 px-8 py-5">
@@ -55,7 +55,7 @@
                     <select
                         id="teacher_id"
                         name="teacher_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -97,7 +97,7 @@
                     <select
                         id="rombel_id"
                         name="rombel_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -139,7 +139,7 @@
                     <select
                         id="hari"
                         name="hari"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -181,7 +181,7 @@
                     <select
                         id="lesson_period_start_id"
                         name="lesson_period_start_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -226,7 +226,7 @@
                     <select
                         id="lesson_period_end_id"
                         name="lesson_period_end_id"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option value="">
@@ -271,7 +271,7 @@
                     <select
                         id="is_active"
                         name="is_active"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option
@@ -314,7 +314,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Simpan Jadwal
                 </button>

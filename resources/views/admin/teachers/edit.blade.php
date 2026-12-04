@@ -38,7 +38,7 @@
 
     @if ($errors->any())
 
-        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4">
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 alert alert-danger">
 
             <div class="mb-2 font-semibold text-red-700">
                 Terdapat kesalahan:
@@ -63,7 +63,7 @@
 
     @if (session('error'))
 
-        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4">
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 alert alert-danger">
 
             <p class="text-sm text-red-600">
                 {{ session('error') }}
@@ -76,7 +76,7 @@
 
     @if (session('success'))
 
-        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
+        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 alert alert-success">
 
             <p class="text-sm text-green-600">
                 {{ session('success') }}
@@ -106,7 +106,7 @@
         {{-- STEP 1 - DATA GURU --}}
         {{-- ===================================================== --}}
 
-        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm card">
 
             <div class="mb-6 border-b pb-4">
 
@@ -149,7 +149,7 @@
                         name="name"
                         value="{{ old('name', $teacher->name) }}"
                         required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -166,7 +166,7 @@
                         type="text"
                         name="nip"
                         value="{{ old('nip', $teacher->nip) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -185,7 +185,7 @@
                         name="nuptk"
                         value="{{ old('nuptk', $teacher->nuptk) }}"
                         required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -202,7 +202,7 @@
                     <select
                         name="gender"
                         required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-select"
                     >
 
                         <option value="">
@@ -239,7 +239,7 @@
                         type="date"
                         name="tanggal_lahir"
                         value="{{ old('tanggal_lahir', $teacher->tanggal_lahir) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -256,7 +256,7 @@
                         type="text"
                         name="no_hp"
                         value="{{ old('no_hp', $teacher->no_hp) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -273,7 +273,7 @@
                         type="email"
                         name="email"
                         value="{{ old('email', $teacher->email) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >
 
                 </div>
@@ -289,7 +289,7 @@
                     <textarea
                         name="alamat"
                         rows="3"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 form-control"
                     >{{ old('alamat', $teacher->alamat) }}</textarea>
 
                 </div>
@@ -303,7 +303,7 @@
         {{-- STEP 2 - MAPEL & KELAS --}}
         {{-- ===================================================== --}}
 
-        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm card">
 
             <div class="mb-6 flex items-center gap-3 border-b pb-4">
 
@@ -364,7 +364,7 @@
 
                             <select
                                 name="subjects[{{ $index }}][school_mapel_id]"
-                                class="edit-mapel-select w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+                                class="edit-mapel-select w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm form-select"
                                 required
                             >
 
@@ -396,7 +396,7 @@
 
                             <input
                                 type="text"
-                                class="edit-rombel-search w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+                                class="edit-rombel-search w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm form-control"
                                 placeholder="Cari kelas..."
                                 onkeyup="searchEditRombel(this)"
                             >
@@ -433,7 +433,7 @@
                                         value="{{ $rombel->id }}"
                                         @checked(
                                             in_array(
-                                                $rombel->id,
+                                                $rombel- class="form-check-input">id,
                                                 $subject['rombel_ids'] ?? []
                                             )
                                         )
@@ -472,7 +472,7 @@
         {{-- STEP 3 - JADWAL --}}
         {{-- ===================================================== --}}
 
-        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <div class="mb-6 rounded-xl bg-white p-6 shadow-sm card">
 
             <div class="mb-6 flex items-center gap-3 border-b pb-4">
 
@@ -573,7 +573,7 @@
 
                                 <select
                                     id="add-rombel-{{ $mapel->id }}"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+                                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm form-select"
                                 >
 
                                     <option value="">
@@ -726,7 +726,7 @@
 
                                                     <select
                                                         name="schedules[{{ $mapel->id }}_{{ $rombelId }}_{{ $scheduleIndex }}][hari]"
-                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                                                         required
                                                     >
 
@@ -753,7 +753,7 @@
 
                                                     <select
                                                         name="schedules[{{ $mapel->id }}_{{ $rombelId }}_{{ $scheduleIndex }}][lesson_period_start_id]"
-                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                                                         required
                                                     >
 
@@ -781,7 +781,7 @@
 
                                                     <select
                                                         name="schedules[{{ $mapel->id }}_{{ $rombelId }}_{{ $scheduleIndex }}][lesson_period_end_id]"
-                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                                                         required
                                                     >
 
@@ -857,7 +857,7 @@
         {{-- BUTTON SAVE --}}
         {{-- ===================================================== --}}
 
-        <div class="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm">
+        <div class="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm card">
 
             <a
                 href="{{ route('teachers.index') }}"
@@ -1030,7 +1030,7 @@
                         type="checkbox"
                         name="subjects[${index}][rombel_ids][]"
                         value="${rombel.id}"
-                        class="h-4 w-4 rounded border-gray-300 text-blue-600"
+                        class="h-4 w-4 rounded border-gray-300 text-blue-600 form-check-input"
                     >
 
                     <span class="text-sm font-medium text-gray-700">
@@ -1071,7 +1071,7 @@
 
                 <select
                     name="subjects[${index}][school_mapel_id]"
-                    class="edit-mapel-select w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+                    class="edit-mapel-select w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm form-select"
                     required
                 >
 
@@ -1086,7 +1086,7 @@
 
                 <input
                     type="text"
-                    class="edit-rombel-search w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+                    class="edit-rombel-search w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm form-control"
                     placeholder="Cari kelas..."
                     onkeyup="searchEditRombel(this)"
                 >
@@ -1439,7 +1439,7 @@
 
                 <select
                     name="schedules[${index}][rombel_id]"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                     required
                 >
 
@@ -1454,7 +1454,7 @@
 
                 <select
                     name="schedules[${index}][hari]"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                     required
                 >
 
@@ -1477,7 +1477,7 @@
 
                 <select
                     name="schedules[${index}][lesson_period_start_id]"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                     required
                 >
 
@@ -1492,7 +1492,7 @@
 
                 <select
                     name="schedules[${index}][lesson_period_end_id]"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm form-select"
                     required
                 >
 

@@ -4,7 +4,7 @@
 
 <div class="max-w-5xl mx-auto py-8">
 
-    <div class="bg-white rounded-xl shadow">
+    <div class="bg-white rounded-xl shadow card">
 
         <div class="border-b px-6 py-4">
             <h1 class="text-2xl font-bold text-gray-800">
@@ -32,7 +32,7 @@
                         type="text"
                         name="name"
                         value="{{ old('name', $major->name) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200">
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200 form-control">
 
                     @error('name')
                         <small class="text-red-500">{{ $message }}</small>
@@ -49,7 +49,7 @@
                         type="text"
                         name="kode_jur"
                         value="{{ old('kode_jur', $major->kode_jur) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200">
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200 form-control">
 
                     @error('kode_jur')
                         <small class="text-red-500">{{ $message }}</small>
@@ -69,7 +69,7 @@
 
                 <button
                     type="submit"
-                    class="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                    class="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 btn btn-primary">
 
                     Simpan
 

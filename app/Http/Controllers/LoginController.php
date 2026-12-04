@@ -12,6 +12,12 @@ class LoginController extends Controller
      */
     public function index()
     {
+        if (Auth::check()) {
+            return Auth::user()->hasRole('admin')
+                ? redirect()->route('my-school.index')
+                : redirect()->route('dashboard.index');
+        }
+
         return view('login.login_index');
     }
 
@@ -36,7 +42,12 @@ class LoginController extends Controller
         if(Auth::attempt($credentials))
         {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+
+            if (Auth::user()->hasRole('admin')) {
+                return redirect()->route('my-school.index');
+            }
+
+            return redirect()->intended(route('dashboard.index'));
         }
 
         return back()->withErrors([
@@ -84,6 +95,6 @@ class LoginController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('auth.index');
     }
 }

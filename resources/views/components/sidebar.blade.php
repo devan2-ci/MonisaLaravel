@@ -1,126 +1,66 @@
-<!-- Overlay Mobile -->
-<div
-    x-show="mobileOpen"
-    x-transition.opacity
-    @click="mobileOpen = false"
-    class="fixed inset-0 bg-black/50 z-40 lg:hidden"
-></div>
+@php
+    $roleIds = auth()->user()->roles->modelKeys();
+
+    $hasAccessibleChildren = function ($query) use ($roleIds) {
+        $query->where('is_active', true)
+            ->whereHas('roles', fn ($roles) => $roles->whereKey($roleIds));
+    };
+
+    $menus = \App\Models\Menu::query()
+        ->whereNull('parent_id')
+        ->where('is_active', true)
+        ->where(function ($query) {
+            $query->whereNull('route')
+                ->orWhere('route', '!=', 'dashboard.index');
+        })
+        ->where(function ($query) use ($roleIds, $hasAccessibleChildren) {
+            $query->where(function ($directMenu) use ($roleIds) {
+                $directMenu->whereNotNull('route')
+                    ->whereHas('roles', fn ($roles) => $roles->whereKey($roleIds));
+            })->orWhereHas('children', $hasAccessibleChildren);
+        })
+        ->with([
+            'children' => function ($query) use ($hasAccessibleChildren) {
+                $hasAccessibleChildren($query);
+                $query->orderBy('order')->orderBy('id');
+            },
+        ])
+        ->orderBy('order')
+        ->orderBy('id')
+        ->get();
+@endphp
 
 <aside
-    class="fixed lg:static inset-y-0 left-0 z-50
-           bg-slate-900 text-white
-           transition-all duration-300 ease-in-out"
-
-    :class="[
-        mobileOpen
-            ? 'translate-x-0'
-            : '-translate-x-full lg:translate-x-0',
-
-        sidebarOpen
-            ? 'w-64'
-            : 'w-20'
-    ]"
+    class="navbar navbar-vertical navbar-expand-lg"
+    data-bs-theme="light"
+    :class="{ 'sidebar-mobile-open': mobileSidebarOpen }"
 >
+    <div class="container-fluid">
+        <h1 class="navbar-brand navbar-brand-autodark">
+            <a
+                href="{{ auth()->user()->hasRole('admin') ? route('my-school.index') : route('dashboard.index') }}"
+                class="d-flex align-items-center gap-2"
+            >
+                <img src="{{ asset('assets/media/logos/monisa-logo.svg') }}" height="32" alt="Monisa">
+            </a>
+        </h1>
 
-    <!-- Logo -->
-    <div class="h-16 flex items-center justify-between px-4 border-b border-slate-800">
-
-        <div class="flex items-center gap-3">
-
-            <div class="w-10 h-10 bg-pink-500 rounded flex items-center justify-center">
-                M
+        <div class="navbar-collapse" id="sidebar-menu">
+            <div class="navbar-nav pt-lg-3">
+                @foreach($menus as $menu)
+                    <x-menu-item :menu="$menu" />
+                @endforeach
             </div>
 
-            <span
-                x-show="sidebarOpen"
-                x-transition
-                class="font-semibold text-lg"
-            >
-                Monisa
-            </span>
-
+            <div class="mt-auto py-3">
+                <form action="{{ route('auth.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-light w-100">
+                        <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
         </div>
-
-        <!-- Desktop Collapse -->
-        <button
-            @click="sidebarOpen = !sidebarOpen"
-            class="hidden lg:block"
-        >
-            <svg class="w-5 h-5">
-                <path
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    d="M15 19l-7-7 7-7"
-                />
-            </svg>
-        </button>
-
-        <!-- Mobile Close -->
-        <button
-            @click="mobileOpen = false"
-            class="lg:hidden"
-        >
-            ✕
-        </button>
-
     </div>
-
-    <!-- Menu -->
-    <nav class="p-3 overflow-y-auto h-[calc(100vh-64px)]">
-        @php
-
-        $user = auth()->user();
-        $roleIds = $user->roles->pluck('id')->toArray();
-
-        $menus = \App\Models\Menu::query()
-            ->whereNull('parent_id')
-            ->where('is_active', 1)
-            ->whereHas('roles', function ($q) use ($roleIds) {
-                $q->whereIn('role_id', $roleIds);
-            })
-            ->with([
-                'children' => function ($q) use ($roleIds) {
-                    $q->where('is_active', true)
-                        ->whereHas('roles', function ($q2) use ($roleIds) {
-                            $q2->whereIn('role_id', $roleIds);
-                        })
-                        ->orderBy('order');
-                }
-            ])
-            ->orderBy('order')
-            ->get();
-        @endphp
-
-        @foreach($menus as $menu)
-            <x-menu-item :menu="$menu" />
-        @endforeach
-
-    </nav>
-
-    <div class="border-t border-slate-800 p-4">
-        <form
-            action="{{ route('auth.logout') }}"
-            method="POST"
-            >
-            @csrf
-
-            <button
-                type="submit"
-                onclick="return confirm('Yakin ingin logout?')"
-                class="w-full flex items-center gap-3 rounded-lg px-4 py-3 text-slate-400 hover:bg-red-600 hover:text-white transition">
-
-                <i class="fa-solid fa-right-from-bracket"></i>
-
-                <span x-show="sidebarOpen">
-
-                    Logout
-
-                </span>
-
-            </button>
-
-        </form>
-    </div>
-
 </aside>

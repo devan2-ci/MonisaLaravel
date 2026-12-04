@@ -51,7 +51,7 @@
             </label>
 
             <select name="student_id"
-                    class="w-full rounded-xl border-gray-300"
+                    class="w-full rounded-xl border-gray-300 form-select"
                     required>
 
                 @foreach($students as $student)
@@ -86,7 +86,7 @@
             <input type="date"
                    name="tanggal"
                    value="{{ old('tanggal', \Carbon\Carbon::parse($attendance->tanggal)->format('Y-m-d')) }}"
-                   class="w-full rounded-xl border-gray-300"
+                   class="w-full rounded-xl border-gray-300 form-control"
                    required>
 
         </div>
@@ -102,7 +102,7 @@
             <input type="time"
                    name="jam"
                    value="{{ old('jam', \Carbon\Carbon::parse($attendance->jam)->format('H:i')) }}"
-                   class="w-full rounded-xl border-gray-300"
+                   class="w-full rounded-xl border-gray-300 form-control"
                    required>
 
         </div>
@@ -116,7 +116,7 @@
             </label>
 
             <select name="status"
-                    class="w-full rounded-xl border-gray-300"
+                    class="w-full rounded-xl border-gray-300 form-select"
                     required>
 
                 @foreach(['hadir', 'izin', 'sakit', 'alpha'] as $status)
@@ -167,7 +167,7 @@
             <input type="file"
                    name="lampiran"
                    accept=".jpg,.jpeg,.png"
-                   class="w-full rounded-xl border-gray-300">
+                   class="w-full rounded-xl border-gray-300 form-control">
 
             <p class="mt-1 text-xs text-gray-400">
                 Kosongkan jika tidak ingin mengganti lampiran.
@@ -185,7 +185,7 @@
 
             <textarea name="keterangan"
                       rows="4"
-                      class="w-full rounded-xl border-gray-300">{{ old('keterangan', $attendance->keterangan) }}</textarea>
+                      class="w-full rounded-xl border-gray-300 form-control">{{ old('keterangan', $attendance->keterangan) }}</textarea>
 
         </div>
 
@@ -200,7 +200,7 @@
             </a>
 
             <button type="submit"
-                    class="px-5 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700">
+                    class="px-5 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 btn btn-primary">
 
                 Simpan Perubahan
 

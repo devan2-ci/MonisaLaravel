@@ -27,7 +27,7 @@
         @csrf
         @method('PUT')
 
-        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
             {{-- Form Header --}}
             <div class="border-b border-gray-100 px-8 py-5">
@@ -60,7 +60,7 @@
                         min="1"
                         value="{{ old('jam_ke', $lessonPeriod->jam_ke) }}"
                         placeholder="Contoh: 1"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
                     <p class="mt-1 text-xs text-gray-400">
@@ -91,7 +91,7 @@
                         id="jam_mulai"
                         name="jam_mulai"
                         value="{{ old('jam_mulai', \Carbon\Carbon::parse($lessonPeriod->jam_mulai)->format('H:i')) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
                     @error('jam_mulai')
@@ -118,7 +118,7 @@
                         id="jam_selesai"
                         name="jam_selesai"
                         value="{{ old('jam_selesai', \Carbon\Carbon::parse($lessonPeriod->jam_selesai)->format('H:i')) }}"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-control"
                     >
 
                     @error('jam_selesai')
@@ -143,7 +143,7 @@
                     <select
                         id="is_active"
                         name="is_active"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500"
+                        class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500 form-select"
                     >
 
                         <option
@@ -185,7 +185,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Simpan Perubahan
                 </button>

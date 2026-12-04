@@ -23,14 +23,14 @@
 
             <a
                 href="{{ route('rombels.index') }}"
-                class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
             >
                 Kembali
             </a>
 
             <a
                 href="{{ route('rombels.students.create', $rombel) }}"
-                class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                class="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 btn btn-primary"
             >
                 Tambah Siswa
             </a>
@@ -53,9 +53,9 @@
     {{-- Data siswa --}}
     @if($students->count() > 0)
 
-        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
-            <table class="w-full">
+            <table class="w-full table table-vcenter card-table">
 
                 <thead class="border-b bg-gray-50">
 
@@ -142,7 +142,7 @@
 
     @else
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+        <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm card">
 
             <h2 class="text-lg font-semibold text-gray-800">
                 Belum ada siswa
@@ -154,7 +154,7 @@
 
             <a
                 href="{{ route('rombels.students.create', $rombel) }}"
-                class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
             >
                 Tambah Siswa
             </a>

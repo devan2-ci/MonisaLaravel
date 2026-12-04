@@ -106,15 +106,15 @@ class TeacherScheduleController extends Controller
         ])
             ->where('school_id', $school->id)
             ->orderByRaw("
-                FIELD(
-                    hari,
-                    'senin',
-                    'selasa',
-                    'rabu',
-                    'kamis',
-                    'jumat',
-                    'sabtu'
-                )
+                CASE hari
+                    WHEN 'senin' THEN 1
+                    WHEN 'selasa' THEN 2
+                    WHEN 'rabu' THEN 3
+                    WHEN 'kamis' THEN 4
+                    WHEN 'jumat' THEN 5
+                    WHEN 'sabtu' THEN 6
+                    ELSE 7
+                END
             ")
             ->orderBy('lesson_period_start_id')
             ->get();

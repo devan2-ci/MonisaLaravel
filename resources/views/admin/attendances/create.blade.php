@@ -51,7 +51,7 @@
 
             <select name="student_id"
                     id="student_id"
-                    class="w-full rounded-xl border-gray-300"
+                    class="w-full rounded-xl border-gray-300 form-select"
                     required>
 
                 <option value="">
@@ -90,7 +90,7 @@
             <input type="date"
                    name="tanggal"
                    value="{{ old('tanggal', now()->format('Y-m-d')) }}"
-                   class="w-full rounded-xl border-gray-300"
+                   class="w-full rounded-xl border-gray-300 form-control"
                    required>
 
         </div>
@@ -106,7 +106,7 @@
             <input type="time"
                    name="jam"
                    value="{{ old('jam', now()->format('H:i')) }}"
-                   class="w-full rounded-xl border-gray-300"
+                   class="w-full rounded-xl border-gray-300 form-control"
                    required>
 
         </div>
@@ -120,7 +120,7 @@
             </label>
 
             <select name="status"
-                    class="w-full rounded-xl border-gray-300"
+                    class="w-full rounded-xl border-gray-300 form-select"
                     required>
 
                 <option value="">-- Pilih Status --</option>
@@ -156,7 +156,7 @@
             <input type="file"
                    name="lampiran"
                    accept=".jpg,.jpeg,.png"
-                   class="w-full rounded-xl border-gray-300">
+                   class="w-full rounded-xl border-gray-300 form-control">
 
             <p class="mt-1 text-xs text-gray-400">
                 JPG, JPEG, PNG. Maksimal 5 MB.
@@ -174,7 +174,7 @@
 
             <textarea name="keterangan"
                       rows="4"
-                      class="w-full rounded-xl border-gray-300"
+                      class="w-full rounded-xl border-gray-300 form-control"
                       placeholder="Keterangan tambahan...">{{ old('keterangan') }}</textarea>
 
         </div>
@@ -188,7 +188,7 @@
             </a>
 
             <button type="submit"
-                    class="px-5 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700">
+                    class="px-5 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 btn btn-primary">
                 Simpan
             </button>
 

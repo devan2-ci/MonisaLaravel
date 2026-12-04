@@ -4,7 +4,7 @@
 
 <div class="max-w-5xl mx-auto py-8">
 
-    <div class="bg-white rounded-xl shadow">
+    <div class="bg-white rounded-xl shadow card">
 
         <div class="border-b px-6 py-4">
             <h1 class="text-2xl font-bold text-gray-800">
@@ -31,7 +31,7 @@
                         type="text"
                         name="name"
                         value="{{ old('name') }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring focus:ring-blue-200 form-control"
                         placeholder="Contoh : Dashboard">
 
                     @error('name')
@@ -49,7 +49,7 @@
                         type="text"
                         name="route"
                         value="{{ old('route') }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 form-control"
                         placeholder="dashboard.index">
                 </div>
 
@@ -63,7 +63,7 @@
                         type="text"
                         name="icon"
                         value="{{ old('icon') }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 form-control"
                         placeholder="fa-solid fa-house">
 
                     <small class="text-gray-500">
@@ -79,7 +79,7 @@
 
                     <select
                         name="parent_id"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2">
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 form-select">
 
                         <option value="">-- Tidak Ada Parent --</option>
 
@@ -104,7 +104,7 @@
                         type="number"
                         name="order"
                         value="{{ old('order',0) }}"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2">
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 form-control">
                 </div>
 
                 {{-- Status --}}
@@ -116,7 +116,7 @@
 
                     <select
                         name="is_active"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2">
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 form-select">
 
                         <option value="1">Aktif</option>
                         <option value="0">Tidak Aktif</option>
@@ -142,7 +142,7 @@
                                     type="checkbox"
                                     name="roles[]"
                                     value="{{ $role->id }}"
-                                    class="rounded">
+                                    class="rounded form-check-input">
 
                                 <span>{{ $role->name }}</span>
 
@@ -167,7 +167,7 @@
 
                 <button
                     type="submit"
-                    class="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                    class="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 btn btn-primary">
 
                     Simpan
 

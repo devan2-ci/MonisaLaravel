@@ -51,7 +51,7 @@
 
         @if($students->count() > 0)
 
-            <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm card">
 
                 <div class="border-b bg-gray-50 px-6 py-4">
 
@@ -76,7 +76,7 @@
                                 type="checkbox"
                                 name="student_ids[]"
                                 value="{{ $student->id }}"
-                                class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 form-check-input"
                             >
 
                             <div>
@@ -113,7 +113,7 @@
 
                 <button
                     type="submit"
-                    class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                    class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Masukkan ke Rombel
                 </button>
@@ -122,7 +122,7 @@
 
         @else
 
-            <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+            <div class="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm card">
 
                 <h2 class="text-lg font-semibold text-gray-800">
                     Tidak ada siswa yang tersedia
@@ -134,7 +134,7 @@
 
                 <a
                     href="{{ route('rombels.students.index', $rombel) }}"
-                    class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                    class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700 btn btn-primary"
                 >
                     Kembali
                 </a>
