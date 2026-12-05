@@ -3,115 +3,82 @@
 ])
 
 @php
-    $hasChildren = $menu->children->count() > 0;
-
-    $isActive = false;
-
-    if ($menu->route) {
-        $isActive = request()->routeIs($menu->route);
-    }
-
-    foreach ($menu->children as $child) {
-        if ($child->route &&
-            request()->routeIs($child->route)) {
-            $isActive = true;
-            break;
-        }
-    }
+    $hasChildren = $menu->children->isNotEmpty();
+    $isActive = $menu->route && request()->routeIs($menu->route);
+    $isActive = $isActive || $menu->children->contains(
+        fn ($child) => $child->route && request()->routeIs($child->route)
+    );
 @endphp
 
 @if($hasChildren)
-
-    <div
-        x-data="{ open: {{ $isActive ? 'true' : 'false' }} }"
-        class="mb-1"
-    >
-
+    <div class="nav-item" x-data="{ open: @js($isActive) }">
         <button
+            type="button"
+            class="nav-link {{ $isActive ? 'active' : '' }}"
             @click="open = !open"
-            class="w-full flex items-center justify-between px-4 py-3 rounded-lg transition
-            {{ $isActive
-                ? 'bg-slate-800 text-white'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}"
+            :aria-expanded="open.toString()"
+            aria-controls="menu-children-{{ $menu->id }}"
         >
-
-            <div class="flex items-center gap-3">
-
-                @if($menu->icon)
-                    <i class="{{ $menu->icon }}"></i>
-                @endif
-
-                <span
-                    x-show="sidebarOpen"
-                    class="hidden lg:block"
-                >
-                    {{ $menu->name }}
+            @if($menu->icon)
+                <span class="nav-link-icon">
+                    <i class="{{ $menu->icon }}" aria-hidden="true"></i>
                 </span>
-
-                <span class="lg:hidden">
-                    {{ $menu->name }}
-                </span>
-
-            </div>
-
-            <svg
-                class="w-4 h-4 transition-transform"
-                :class="open ? 'rotate-90' : ''"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 5l7 7-7 7"/>
-            </svg>
-
+            @endif
+            <span class="nav-link-title">{{ $menu->name }}</span>
+            <span class="nav-link-icon ms-auto">
+                <i class="fa-solid fa-chevron-down nav-link-chevron" :class="{ 'rotate-180': open }" aria-hidden="true"></i>
+            </span>
         </button>
 
         <div
+            x-cloak
             x-show="open"
             x-transition
-            class="mt-1 ml-6 space-y-1"
+            id="menu-children-{{ $menu->id }}"
+            class="menu-children"
         >
+            <div class="nav nav-sm flex-column">
+                @foreach($menu->children as $child)
+                    @php
+                        $href = $child->route && Route::has($child->route)
+                            ? route($child->route)
+                            : '#';
+                        $childIsActive = $child->route && request()->routeIs($child->route);
+                    @endphp
 
-            @foreach($menu->children as $child)
-
-                <a
-                    href="{{ $child->route ? route($child->route) : url($child->url) }}"
-                    class="block px-4 py-2 rounded-md text-sm transition
-                    {{ request()->routeIs($child->route)
-                        ? 'bg-sky-500 text-white'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}"
-                >
-                    {{ $child->name }}
-                </a>
-
-            @endforeach
-
+                    <a
+                        href="{{ $href }}"
+                        class="nav-link {{ $childIsActive ? 'active' : '' }}"
+                        @if($childIsActive) aria-current="page" @endif
+                    >
+                        @if($child->icon)
+                            <span class="nav-link-icon">
+                                <i class="{{ $child->icon }}" aria-hidden="true"></i>
+                            </span>
+                        @endif
+                        <span class="nav-link-title">{{ $child->name }}</span>
+                    </a>
+                @endforeach
+            </div>
         </div>
-
     </div>
-
 @else
+    @php
+        $href = $menu->route && Route::has($menu->route)
+            ? route($menu->route)
+            : '#';
+    @endphp
 
     <a
-        href="{{ $menu->route ? route($menu->route) : url($menu->url) }}"
-        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
-        {{ $isActive
-            ? 'bg-slate-800 text-white'
-            : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}"
+        href="{{ $href }}"
+        class="nav-link {{ $isActive ? 'active' : '' }}"
+        @if($isActive) aria-current="page" @endif
     >
-
         @if($menu->icon)
-            <i class="{{ $menu->icon }}"></i>
+            <span class="nav-link-icon">
+                <i class="{{ $menu->icon }}" aria-hidden="true"></i>
+            </span>
         @endif
-
-        <span x-show="sidebarOpen">
-            {{ $menu->name }}
-        </span>
-
+        <span class="nav-link-title">{{ $menu->name }}</span>
     </a>
-
 @endif

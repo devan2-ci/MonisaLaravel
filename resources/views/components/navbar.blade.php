@@ -1,135 +1,59 @@
-<header
-    class="h-16 bg-white border-b px-6 flex items-center justify-between"
->
-
-    <div class="flex items-center gap-3">
-
-        <!-- Mobile Button -->
-        <button
-            @click="mobileOpen = true"
-            class="lg:hidden"
-        >
-            <svg
-                class="w-6 h-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                />
-            </svg>
-        </button>
-
-        <h1 class="font-semibold text-lg">
-            Dashboard
-        </h1>
-
-    </div>
-
-    <div class="flex items-center gap-4">
-
-        <button class="relative">
-            🔔
-        </button>
-
-        <!-- Profile Dropdown -->
-        <div
-            x-data="{ open: false }"
-            class="relative"
-        >
-
+<header class="navbar navbar-expand-md d-print-none app-header">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center gap-3">
             <button
-                @click="open = !open"
-                class="flex items-center gap-2 hover:cursor-pointer"
+                type="button"
+                class="btn btn-icon btn-ghost-secondary app-menu-toggle"
+                @click="window.innerWidth < 992 ? mobileSidebarOpen = !mobileSidebarOpen : sidebarCollapsed = !sidebarCollapsed"
+                :aria-expanded="(window.innerWidth < 992 ? mobileSidebarOpen : !sidebarCollapsed).toString()"
+                aria-controls="sidebar-menu"
+                aria-label="Toggle navigation"
             >
-                <img
-                    src="https://i.pravatar.cc/40"
-                    alt="Profile"
-                    class="w-10 h-10 rounded-lg object-cover border"
-                >
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
-
-            <!-- Dropdown -->
-            <div
-                x-show="open"
-                @click.away="open = false"
-                x-transition
-                class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border z-50"
-            >
-
-                <!-- User Info -->
-                <div class="px-4 py-3 border-b">
-                    <p class="font-semibold text-slate-800">
-                        {{ auth()->user()->name ?? 'Administrator' }}
-                    </p>
-
-                    <p class="text-sm text-slate-500 truncate">
-                        {{ auth()->user()->email ?? 'admin@mail.com' }}
-                    </p>
-                </div>
-
-                <!-- Menu -->
-                <div class="py-2">
-
-                    <a
-                        href=""
-                        class="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M5.121 17.804A9 9 0 1118.36 4.566a9 9 0 01-13.238 13.238z"/>
-                        </svg>
-
-                        Profile
-                    </a>
-
-                </div>
-
-                <!-- Logout -->
-                <div class="border-t">
-
-                    <form
-                        method="POST"
-                        action="{{ route('auth.logout') }}"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 hover:cursor-pointer"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                class="w-5 h-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M17 16l4-4m0 0l-4-4m4 4H7"/>
-                            </svg>
-
-                            Logout
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
+            <a class="app-brand" href="{{ auth()->user()->hasRole('admin') ? route('my-school.index') : route('dashboard.index') }}">
+                Monisa
+            </a>
         </div>
 
-    </div>
+        <div class="navbar-nav flex-row align-items-center gap-3 ms-auto">
+            <button type="button" class="btn btn-icon btn-ghost-secondary app-notification" aria-label="Notifications">
+                <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                <span class="app-notification-indicator" aria-hidden="true"></span>
+            </button>
 
+            <div class="nav-item dropdown">
+                <a
+                    href="#"
+                    class="nav-link d-flex align-items-center lh-1 text-reset p-0 app-profile-toggle"
+                    data-bs-toggle="dropdown"
+                    aria-label="Open account menu"
+                    aria-expanded="false"
+                >
+                    <span class="avatar avatar-sm">
+                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                    </span>
+                    <div class="d-none d-xl-block ps-2">
+                        <div>{{ auth()->user()->name }}</div>
+                        <div class="mt-1 small text-secondary">{{ auth()->user()->email }}</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down ms-2 small" aria-hidden="true"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                    <div class="app-profile-details">
+                        <div class="fw-semibold">{{ auth()->user()->name }}</div>
+                        <div class="small text-secondary">{{ auth()->user()->email }}</div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <form action="{{ route('auth.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="dropdown-item">
+                            <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>
+                            Sign out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </header>

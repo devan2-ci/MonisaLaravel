@@ -19,19 +19,19 @@ class UserSeeder extends Seeder
 
     private function createSuperAdminUser(): void
     {
-        User::create([
+        $user = User::create([
             'name' => 'Devan Eka',
-            'gender' => 'male',
-            'phone' => '0895801108988',
-            'email' => 'devanprasetian@gmail.com',
+            'gender' => 'l',
+            'phone' => '08123456789',
+            'email' => 'devan@gmail.com',
             'email_verified_at' => now(),
-            'username' => 'devanprasetian@gmail.com',
+            'username' => 'devanp@gmail.com',
             'password' => Hash::make('Eef0w4tn')
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => 'Risky Dwi',
-            'gender' => 'female',
+            'gender' => 'p',
             'phone' => '081234567890',
             'email' => 'risky@gmail.com',
             'email_verified_at' => now(),
@@ -39,9 +39,11 @@ class UserSeeder extends Seeder
             'password' => Hash::make('risky123')
         ]);
 
+        $user->assignRole('superadmin');
+
         User::create([
             'name' => 'Jhon Doe',
-            'gender' => 'male',
+            'gender' => 'l',
             'phone' => '081234567891',
             'email' => 'jhon@gmail.com',
             'email_verified_at' => now(),

@@ -14,9 +14,11 @@
 		<meta property="og:site_name" content="Keenthemes | Metronic" />
         <meta name="csrf-token" content="{{ csrf_token() }}">
 		<link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
-		<link rel="shortcut icon" href="{{ asset('assets/media/logos/favicon.ico') }}" />
+		<link rel="shortcut icon" href="{{ asset('assets/media/logos/icon-monisa.svg') }}" />
 		<!--begin::Fonts-->
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" />
 		<!--end::Fonts-->
         {{-- Bootstrap Icon --}}
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
@@ -25,125 +27,292 @@
 		<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
 		<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
 		<!--end::Global Stylesheets Bundle-->
+
+		<!--begin::Page Custom Styles (new design)-->
+		<style>
+			:root{
+				--gap-blur: 40px;
+			}
+
+			*{
+				box-sizing: border-box;
+			}
+
+			html, body{
+				height: 100%;
+			}
+
+			body#kt_body{
+				font-family: 'Manrope', sans-serif !important;
+				letter-spacing: -0.05em;
+				background: url('{{ asset("assets/media/images/background1.jpg") }}') no-repeat center center;
+				background-size: cover;
+			}
+
+			.monisa-shell{
+				min-height: 100vh;
+				width: 100%;
+				display: flex;
+				align-items: stretch;
+				justify-content: center;
+				padding: 28px;
+				gap: 24px;
+			}
+
+			@media (max-width: 991.98px){
+				.monisa-shell{
+					flex-direction: column;
+					padding: 16px;
+				}
+			}
+
+			.monisa-panel{
+				border-radius: 32px;
+				border: 1px solid rgba(255,255,255,0.45);
+				-webkit-backdrop-filter: blur(var(--gap-blur));
+				backdrop-filter: blur(var(--gap-blur));
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				padding: 56px;
+				min-height: calc(100vh - 56px);
+			}
+
+			@media (max-width: 991.98px){
+				.monisa-panel{
+					min-height: auto;
+					padding: 32px 24px;
+				}
+			}
+
+			.monisa-panel--aside{
+				flex: 0 1 620px;
+				background: rgba(255, 214, 138, 0.28);
+			}
+
+			.monisa-panel--form{
+				flex: 1 1 620px;
+				max-width: 620px;
+				background: rgba(255, 255, 255, 0.55);
+			}
+
+			/* ---- Aside (left) ---- */
+			.monisa-logo img{
+				height: 30px;
+				display: block;
+			}
+
+			.monisa-aside-copy h1{
+				font-weight: 800;
+				letter-spacing: -0.05em;
+				font-size: 3rem;
+				line-height: 1.1;
+				color: #131313;
+				margin-bottom: 20px;
+			}
+
+			.monisa-aside-copy p{
+				font-weight: 500;
+				letter-spacing: -0.02em;
+				font-size: 1.15rem;
+				line-height: 1.4;
+				color: #2b2b2b;
+				margin-bottom: 0;
+			}
+
+			.monisa-aside-footer{
+				font-weight: 600;
+				letter-spacing: -0.02em;
+				color: #2b2b2b;
+				font-size: 0.95rem;
+			}
+
+			/* ---- Form (right) ---- */
+			.monisa-form-heading h1{
+				font-weight: 800;
+				letter-spacing: -0.05em;
+				font-size: 3rem;
+				color: #131313;
+				margin-bottom: 14px;
+			}
+
+			.monisa-form-heading p{
+				font-weight: 500;
+				letter-spacing: -0.02em;
+				font-size: 1.05rem;
+				line-height: 1.4;
+				color: #333;
+				max-width: 460px;
+			}
+
+			.monisa-field{
+				margin-bottom: 26px;
+			}
+
+			.monisa-field label{
+				display: block;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				font-size: 0.95rem;
+				color: #131313;
+				margin-bottom: 10px;
+			}
+
+			.monisa-field .field-wrap{
+				position: relative;
+			}
+
+			.monisa-input{
+				width: 100%;
+				border: 1.5px solid rgba(19,19,19,0.65);
+				background: rgba(255,255,255,0.35);
+				border-radius: 14px;
+				padding: 16px 18px;
+				font-family: 'Manrope', sans-serif;
+				font-weight: 500;
+				letter-spacing: -0.02em;
+				font-size: 1rem;
+				color: #131313;
+				transition: border-color .15s ease, background-color .15s ease;
+			}
+
+			.monisa-input:focus{
+				outline: none;
+				border-color: #131313;
+				background: rgba(255,255,255,0.55);
+			}
+
+			.monisa-toggle-password{
+				position: absolute;
+				top: 50%;
+				right: 16px;
+				transform: translateY(-50%);
+				cursor: pointer;
+				color: #444;
+				font-size: 1.1rem;
+				background: none;
+				border: none;
+				padding: 0;
+				line-height: 1;
+			}
+
+			.monisa-submit{
+				width: 100%;
+				background: #131313;
+				color: #fff;
+				border: none;
+				border-radius: 14px;
+				padding: 17px 18px;
+				font-family: 'Manrope', sans-serif;
+				font-weight: 700;
+				letter-spacing: -0.03em;
+				font-size: 1.05rem;
+				margin-top: 6px;
+				transition: opacity .15s ease;
+			}
+
+			.monisa-submit:hover{
+				opacity: .88;
+				color: #fff;
+			}
+
+			.monisa-form-footer{
+				display: flex;
+				gap: 24px;
+				font-weight: 600;
+				letter-spacing: -0.02em;
+				font-size: 0.95rem;
+			}
+
+			.monisa-form-footer a{
+				color: #131313;
+				text-decoration: none;
+			}
+
+			.monisa-form-footer a:hover{
+				text-decoration: underline;
+			}
+		</style>
+		<!--end::Page Custom Styles-->
 	</head>
 	<!--end::Head-->
 	<!--begin::Body-->
 	<body id="kt_body" class="bg-body">
 		<!--begin::Main-->
-		<div class="d-flex flex-column flex-root">
+		<div class="monisa-shell">
 			<!--begin::Authentication - Sign-in -->
-			<div class="d-flex flex-column flex-lg-row flex-column-fluid">
-				<!--begin::Aside-->
-				<div class="d-flex flex-column flex-lg-row-auto w-xl-600px positon-xl-relative" style="background-color: #F2C98A">
-					<!--begin::Wrapper-->
-					<div class="d-flex flex-column position-xl-fixed top-0 bottom-0 w-xl-600px scroll-y">
-						<!--begin::Content-->
-						<div class="d-flex flex-row-fluid flex-column text-center p-10 pt-lg-20">
-							<!--begin::Logo-->
-							<a href="../../demo1/dist/index.html" class="py-9 mb-5">
-								<img alt="Logo" src="{{ asset('assets/media/logos/logo-2.svg') }}" class="h-60px" />
-							</a>
-							<!--end::Logo-->
-							<!--begin::Title-->
-							<h1 class="fw-bolder fs-2qx pb-5 pb-md-10" style="color: #986923;">Welcome to Monisa</h1>
-							<!--end::Title-->
-							<!--begin::Description-->
-							<p class="fw-bold fs-2" style="color: #986923;">Discover Amazing Metronic
-							<br />with great build tools</p>
-							<!--end::Description-->
-						</div>
-						<!--end::Content-->
-						<!--begin::Illustration-->
-						<div class="d-flex flex-row-auto bgi-no-repeat bgi-position-x-center bgi-size-contain bgi-position-y-bottom min-h-100px min-h-lg-350px" style="background-image: url(assets/media/illustrations/sketchy-1/13.png"></div>
-						<!--end::Illustration-->
-					</div>
-					<!--end::Wrapper-->
+
+			<!--begin::Aside-->
+			<div class="monisa-panel monisa-panel--aside">
+				<!--begin::Logo (section 1)-->
+				<a href="../../demo1/dist/index.html" class="monisa-logo">
+					<img alt="Logo" src="{{ asset('assets/media/logos/monisa-logo.svg') }}" />
+				</a>
+				<!--end::Logo-->
+				<!--begin::Copy (section 2)-->
+				<div class="monisa-aside-copy">
+					<h1>Selamat datang di Dashboard Monisa!</h1>
+					<p>Solusi untuk kelola data sekolah secara praktis dan efisien.</p>
 				</div>
-				<!--end::Aside-->
-				<!--begin::Body-->
-				<div class="d-flex flex-column flex-lg-row-fluid py-10">
-					<!--begin::Content-->
-					<div class="d-flex flex-center flex-column flex-column-fluid">
-						<!--begin::Wrapper-->
-						<div class="w-lg-500px p-10 p-lg-15 mx-auto">
-							<!--begin::Form-->
-							<form class="form w-100" id="kt_sign_in_form" method="POST" action="{{ route('auth.login') }}">
-                                @csrf
-								<!--begin::Heading-->
-								<div class="text-center mb-10">
-									<!--begin::Title-->
-									<h1 class="text-dark mb-3">Sign In to Monisa</h1>
-									<!--end::Title-->
-								</div>
-								<!--begin::Heading-->
-								<!--begin::Input group-->
-								<div class="fv-row mb-10">
-									<!--begin::Label-->
-									<label class="form-label fs-6 fw-bolder text-dark">Email</label>
-									<!--end::Label-->
-									<!--begin::Input-->
-                                    <div class="input-group input-group-lg">
-                                        <span class="input-group-text">
-                                            <i class="bi bi-envelope"></i>
-                                        </span>
-                                        <input class="form-control form-control-lg" type="text" name="email" autocomplete="off" />
-                                    </div>
-									<!--end::Input-->
-								</div>
-								<!--end::Input group-->
-								<!--begin::Input group-->
-								<div class="fv-row mb-10">
-									<!--begin::Wrapper-->
-									<div class="d-flex flex-stack mb-2">
-										<!--begin::Label-->
-										<label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
-										<!--end::Label-->
-										<!--begin::Link-->
-										<a href="../../demo1/dist/authentication/flows/aside/password-reset.html" class="link-primary fs-6 fw-bolder">Forgot Password ?</a>
-										<!--end::Link-->
-									</div>
-									<!--end::Wrapper-->
-									<!--begin::Input-->
-                                    <div class="input-group input-group-lg">
-                                        <span class="input-group-text cursor-pointer" onclick="togglePassword()">
-                                            <i id="toggleIcon" class="bi bi-eye-fill"></i>
-                                        </span>
-                                        <input class="form-control form-control-lg" type="password" name="password" id="password" autocomplete="off" />
-                                    </div>
-									<!--end::Input-->
-								</div>
-								<!--end::Input group-->
-								<!--begin::Actions-->
-								<div class="text-center">
-									<!--begin::Submit button-->
-									<button type="submit" class="btn btn-lg btn-primary w-100 mb-5">
-										<span class="indicator-label">Continue</span>
-										<span class="indicator-progress">Please wait...
-										<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
-									</button>
-									<!--end::Submit button-->
-								</div>
-								<!--end::Actions-->
-							</form>
-							<!--end::Form-->
-						</div>
-						<!--end::Wrapper-->
-					</div>
-					<!--end::Content-->
-					<!--begin::Footer-->
-					<div class="d-flex flex-center flex-wrap fs-6 p-5 pb-0">
-						<!--begin::Links-->
-						<div class="d-flex flex-center fw-bold fs-6">
-							<a href="https://keenthemes.com" class="text-muted text-hover-primary px-2" target="_blank">About</a>
-							<a href="https://keenthemes.com/support" class="text-muted text-hover-primary px-2" target="_blank">Support</a>
-							<a href="https://1.envato.market/EA4JP" class="text-muted text-hover-primary px-2" target="_blank">Purchase</a>
-						</div>
-						<!--end::Links-->
-					</div>
-					<!--end::Footer-->
+				<!--end::Copy-->
+				<!--begin::Footer (section 3)-->
+				<div class="monisa-aside-footer">
+					&copy; MONISA 2026
 				</div>
-				<!--end::Body-->
+				<!--end::Footer-->
 			</div>
+			<!--end::Aside-->
+
+			<!--begin::Form panel-->
+			<div class="monisa-panel monisa-panel--form">
+				<!--begin::Heading (section 1)-->
+				<div class="monisa-form-heading">
+					<h1>Log In</h1>
+					<p>Masukkan E-Mail dan password untuk melanjutkan.</p>
+				</div>
+				<!--end::Heading-->
+
+				<!--begin::Form (section 2)-->
+				<form class="form w-100" id="kt_sign_in_form" method="POST" action="{{ route('auth.login') }}">
+					@csrf
+					<!--begin::Input group-->
+					<div class="monisa-field">
+						<label for="email">E-mail</label>
+						<div class="field-wrap">
+							<input class="monisa-input" type="text" name="email" id="email" autocomplete="off" />
+						</div>
+					</div>
+					<!--end::Input group-->
+					<!--begin::Input group-->
+					<div class="monisa-field">
+						<label for="password">Password</label>
+						<div class="field-wrap">
+							<input class="monisa-input" type="password" name="password" id="password" autocomplete="off" style="padding-right:48px;" />
+							<button type="button" class="monisa-toggle-password" onclick="togglePassword()">
+								<i id="toggleIcon" class="bi bi-eye-fill"></i>
+							</button>
+						</div>
+					</div>
+					<!--end::Input group-->
+					<!--begin::Submit button-->
+					<button type="submit" class="monisa-submit">
+						<span class="indicator-label">Masuk</span>
+						<span class="indicator-progress">Please wait...
+						<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
+					</button>
+					<!--end::Submit button-->
+				</form>
+				<!--end::Form-->
+
+				<!--begin::Footer (section 3)-->
+				<div class="monisa-form-footer">
+					<a href="https://keenthemes.com/support" target="_blank">Pusat bantuan</a>
+					<a href="https://keenthemes.com" target="_blank">Kontak</a>
+				</div>
+				<!--end::Footer-->
+			</div>
+			<!--end::Form panel-->
+
 			<!--end::Authentication - Sign-in-->
 		</div>
 		<!--end::Main-->
